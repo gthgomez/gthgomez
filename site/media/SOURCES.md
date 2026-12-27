@@ -12,11 +12,11 @@ These captures illustrate specific workflows. A screenshot alone does not establ
 ## Profile gallery
 
 - [Binding Grove](https://github.com/gthgomez/reliquary/blob/bed7b67cea88a16b6dd184c98ed4f521a95fd059/docs/showcase/art-2026-12/grove-desktop.webp) is the original December environment capture.
-- [Prismatix](https://prismatix-app.vercel.app/demo) shows the third tab of the public demo, captured December 26, 2026. The debate uses prerecorded text and synthetic accounting.
+- [Prismatix](https://prismatix-app.vercel.app/about) shows the third tab of the public demo, captured December 26, 2026. The debate uses prerecorded text and synthetic accounting.
 - [Earlier gallery](../../docs/gallery.md) includes the original Babel Desktop PNG and the local Emerald title-screen capture. See the [capture manifest](../../docs/showcase-manifest.json) for provenance and scope. The emulator image shows a single local boot. No game files are included.
 
 [Forest battle](forest.jpg) was captured directly in [the live game](https://reliquary-dusky.vercel.app/) on December 26, 2026. The current [battle renderer](https://github.com/gthgomez/reliquary/blob/main/src/game/render/battle-scene.ts) and [battle controls](https://github.com/gthgomez/reliquary/blob/main/src/game/ui/battle/BattleHud.tsx) track the default branch. The capture is evidence of the visible scene, not an exact deployment revision.
 
 ## Live Prismatix
 
-The workspace, automatic routing response and Python excerpt were captured in [Prismatix](https://prismatix-app.vercel.app/) on December 26, 2026 using the connected OpenAI provider. The app displayed a final charge for the routed reply but could not resolve its model label. These examples show the chat interface. They do not validate the example code or the separate Compare workflow.
+The workspace, automatic routing response and Python excerpt were captured in [Prismatix](https://prismatix-app.vercel.app/) on December 26, 2026 using the connected OpenAI provider. The saved reply was reopened after [PR #85](https://github.com/gthgomez/Prismatix/pull/85) so its provider-reported model and final cost are visible. The Python excerpt illustrates the chat interface. The [scripted workspace](https://prismatix-app.vercel.app/demo) uses local replies and a demo account.

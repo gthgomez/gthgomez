@@ -2,7 +2,7 @@
 
 A memory job can cost a fraction of a cent without producing a chat message. How can two spending reports agree without inflating the message count?
 
-[Explore the prerecorded routing preview](https://prismatix-app.vercel.app/demo) · [Repository](https://github.com/gthgomez/Prismatix) · [Portfolio](../../README.md)
+[Try the scripted workspace](https://prismatix-app.vercel.app/demo) · [Repository](https://github.com/gthgomez/Prismatix) · [Portfolio](../../README.md)
 
 ## The engineering decision
 
