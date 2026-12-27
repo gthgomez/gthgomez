@@ -61,3 +61,6 @@ details p { margin:0 0 1.25rem }
   #work { padding-top:2rem }
   h1 { font-size:clamp(3rem,6.5vw,5rem) }
 }
+#prismatix .preview { background:#f7faff }
+.scenes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.45rem; padding:.65rem .65rem 0; font-size:.8rem; text-align:center }
+.scenes img { display:block; width:100%; aspect-ratio:16/9; border-radius:6px; margin-bottom:.25rem }
