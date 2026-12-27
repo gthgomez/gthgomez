@@ -75,11 +75,17 @@ The title screen documents one local boot. It does not establish gameplay compat
 
 ![Briarling and Mothwisp in the forest](../site/media/forest.jpg)
 
+![Morning light in Rowan’s room](../site/media/morning.jpg)
+
+![The village well in Elderhall](../site/media/elderhall.jpg)
+
+![Choosing a companion in Binding Grove](../site/media/grove.jpg)
+
+**Earlier captures**
+
 ![Binding Grove](../site/media/grove-desktop.webp)
 
 ![Elderhall](../site/media/reliquary.jpg)
-
-**Earlier captures**
 
 ![Reliquary battle](../assets/showcase/reliquary-battle.png)
 
