@@ -1,5 +1,0 @@
-# Note
-
-## Details
-
-Real section.
