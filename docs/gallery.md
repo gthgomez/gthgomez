@@ -28,9 +28,15 @@ The original screenshots are preserved below alongside newer examples. Select an
 
 ## Prismatix
 
-![Prerecorded debate with synthetic costs](../site/media/prism-debate.jpg)
+![Live workspace](../site/media/pxhome.jpg)
 
-**Earlier captures**
+![Automatic routing with final cost](../site/media/pxanswer.jpg)
+
+![An excerpt from the coding response](../site/media/pxcode.jpg)
+
+**Earlier captures from the scripted demo**
+
+![Prerecorded debate with synthetic costs](../site/media/prism-debate.jpg)
 
 ![Prismatix overview](../assets/showcase/prismatix-overview.jpg)
 

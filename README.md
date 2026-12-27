@@ -22,11 +22,13 @@ Should I buy today or wait until payday? Change the purchase amount or delay a p
 
 ### [Prismatix](https://github.com/gthgomez/Prismatix) · AI infrastructure
 
-[![A prerecorded debate compares a modular monolith with microservices and shows the combined recommendation](site/media/prism-debate.jpg)](https://prismatix-app.vercel.app/demo)
+[![Prismatix live workspace with Chat, Compare, Debate and automatic routing](site/media/pxhome.jpg)](https://prismatix-app.vercel.app/)
 
-Two models weigh an architecture decision for a five-person startup. The interactive preview uses prerecorded responses and synthetic costs.
+<p><img width="49%" src="site/media/pxanswer.jpg" alt="A live answer about model selection with a final cost receipt"> <img width="49%" src="site/media/pxcode.jpg" alt="Python code rendered in a live OpenAI response"></p>
 
-[Replay a routing decision](https://prismatix-app.vercel.app/demo) · [Trace the cost calculation](docs/case-studies/prismatix.md)
+These examples came from live OpenAI requests. The first used automatic routing. The second asked how to check whether a test ran.
+
+[Open Prismatix](https://prismatix-app.vercel.app/) · [Trace the cost calculation](docs/case-studies/prismatix.md)
 
 ### [Reliquary](https://github.com/gthgomez/reliquary) · Browser RPG
 
