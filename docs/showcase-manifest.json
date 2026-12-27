@@ -19,7 +19,7 @@
       "test_evidence": "npm test in babel-cli; tools/check-harness-architecture.ps1",
       "deployment_sha": "1dc598e2a2f1de914591570349708a6f01d66479",
       "known_limitations": "Broad multi-file architectural refactors still require human review; binary distributions periodically refreshed with Electron runtimes.",
-      "verification_status": "CURRENT"
+      "verification_status": "HISTORICAL"
     },
     {
       "id": "monte-carlo-ledger",
@@ -39,7 +39,7 @@
       "test_evidence": "184/184 pytest tests passed (Hypothesis property invariants, integer math safety, API contracts)",
       "deployment_sha": "78938af25a33fcce6978f42a17dd3610fbc5e12f",
       "known_limitations": "Macroeconomic shocks must be modeled as discrete manual scenarios; single integer-cents base currency. The screenshots show the built-in demo household, not user financial data; forecasts are estimates, not guarantees.",
-      "verification_status": "CURRENT"
+      "verification_status": "HISTORICAL"
     },
     {
       "id": "prismatix",
@@ -60,7 +60,7 @@
       "test_evidence": "912/912 vitest tests passed (routing matrix, SSE streaming, fail-closed admission)",
       "deployment_sha": "7d143a16e60eca5d503578374a90aec421e99fc8",
       "known_limitations": "Production deployment is at commit 7d143a1 (PR #59); newer Wave 2 knowledge and multimodal features exist on default branch; BYOK credential storage uses server-side AES-256-GCM authenticated encryption in Deno Edge Functions with server-managed secrets. The screenshots show the scripted public demo, not authenticated chat or live provider billing.",
-      "verification_status": "CURRENT"
+      "verification_status": "HISTORICAL"
     },
     {
       "id": "gba-emulator",
@@ -79,7 +79,7 @@
       "test_evidence": "32/32 local core C++ verifiers; 11/13 public mGBA test suites green; 4/4 ROM/save matrix cases completed at f85025e after fix f9d2db6 (stock and Crest v2, fresh and blank save)",
       "deployment_sha": "N/A",
       "known_limitations": "Commercial-ROM compatibility: LOCAL BOOT SMOKE ONLY. Stock Emerald (BPEE) boots through title and intro on a blank 128 KiB Flash image; the save contains no progress, and no full-game, audio, performance, or broad compatibility claim is made. Pokemon is a trademark of Nintendo/Creatures Inc./GAME FREAK inc.; the screenshot is one non-redistributed portfolio excerpt. No ROM, BIOS, or save data is published.",
-      "verification_status": "CURRENT"
+      "verification_status": "HISTORICAL"
     },
     {
       "id": "proofpath",
@@ -99,7 +99,7 @@
       "test_evidence": "612/612 vitest tests passed (66 test files, 1 skipped; Pyodide worker isolation, SQLite persistence, evidence trust)",
       "deployment_sha": "05df59e1a94a95eef4f1a688bc089095e0451783",
       "known_limitations": "Initial WebAssembly Pyodide cold-start download requires CDN asset retrieval; subsequent execution operates offline. Evidence records are structured JSON provenance packets with non-cryptographic DJB2 content hashing (cf- prefix), not cryptographic digital signatures.",
-      "verification_status": "CURRENT"
+      "verification_status": "HISTORICAL"
     },
     {
       "id": "reliquary",
@@ -119,7 +119,7 @@
       "test_evidence": "282/282 node:test unit and integration tests passed (battle determinism, map geometry, save migration)",
       "deployment_sha": "3c397e1f08e74e1e50badc7f44e5af18188e1c2b",
       "known_limitations": "Playable web RPG prototype with procedural and prototype visual assets; browser audio policies require user gesture before soundtrack initialization. The screenshots are from a fresh save on the live deployment, not a complete playthrough.",
-      "verification_status": "CURRENT"
+      "verification_status": "HISTORICAL"
     }
   ]
 }

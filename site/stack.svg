@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 430">
+<defs>
+<pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#b1bddd"/></pattern>
+<path id="tile" d="M-143 0 0-70 143 0 0 70Z"/>
+<path id="edge" d="M-143 0 0 70 143 0V12L0 82-143 12Z"/>
+<pattern id="stripe" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0V9" stroke="#1946e9" stroke-width="2"/></pattern>
+</defs>
+<rect x="8" y="8" width="482" height="410" fill="url(#dots)"/>
+<g stroke="#1638ab" stroke-width="1.6" stroke-linejoin="round">
+<g transform="translate(190 305)"><use href="#edge" fill="#10215a"/><use href="#tile" fill="#204de1"/>
+<path d="m-46-3 32 16 59-29" fill="none" stroke="white" stroke-width="9"/></g>
+<path d="M47 100V305M333 100V305M190 100V305" stroke-dasharray="4 6"/>
+<g transform="translate(190 205)"><use href="#edge" fill="#5475fe"/><use href="#tile" fill="#cbd7ff" fill-opacity=".89"/><use href="#tile" fill="url(#stripe)"/><path d="M-54 0 0-27 54 0 0 27Z" fill="#1535ac"/></g>
+<g transform="translate(190 105)"><use href="#edge" fill="#b4c9ff"/><use href="#tile" fill="#f7faff"/>
+<path d="M-99 0 0-48 99 0 0 48Z" fill="#e0e9ff"/>
+<path d="M-54 0 0-27 54 0 0 27Z" fill="#456aff"/>
+<path d="M-22 0 0-11 22 0 0 11Z" fill="white"/></g>
+<path d="M333 105h39m-39 100h39m-39 100h39"/>
+</g>
+<g fill="#152352" font-family="monospace" font-size="14" letter-spacing="1"><text x="383" y="110">INPUT</text><text x="383" y="210">EXECUTION</text><text x="383" y="310">EVIDENCE</text></g>
+</svg>
