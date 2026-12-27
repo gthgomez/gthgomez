@@ -28,7 +28,7 @@ Should I buy today or wait until payday? Change the purchase amount or delay a p
 
 These examples came from live OpenAI requests. The first used automatic routing. The second asked how to check whether a test ran.
 
-[Open Prismatix](https://prismatix-app.vercel.app/) · [Scripted demo](https://gthgomez.github.io/gthgomez/prismatix/) · [Trace the cost calculation](docs/case-studies/prismatix.md)
+[Open Prismatix](https://prismatix-app.vercel.app/) · [Scripted demo](https://prismatix-app.vercel.app/demo) · [Trace the cost calculation](docs/case-studies/prismatix.md)
 
 ### [Reliquary](https://github.com/gthgomez/reliquary) · Browser RPG
 
