@@ -1,43 +1,59 @@
 ## I build developer tools and backend systems
 
-I’m Jonathan Gomez Aguilar, a computer science student at Southern New Hampshire University. I’m interested in how software can show the reasoning behind a decision, from a coding agent’s test report to a household’s spending plan.
+I’m Jonathan Gomez Aguilar, a computer science student at Southern New Hampshire University.
 
-[LinkedIn](https://linkedin.com/in/gthgomez) · [Try a purchase forecast](https://montecarlo-ledger.vercel.app/) · [Play Reliquary](https://reliquary-dusky.vercel.app/)
+[LinkedIn](https://www.linkedin.com/in/jonathan-g-008555138) · [Try a purchase forecast](https://montecarlo-ledger.vercel.app/) · [Play Reliquary](https://reliquary-dusky.vercel.app/) · [Full gallery](docs/gallery.md)
 
 ### [Babel](https://github.com/gthgomez/Babel) · AI developer tools
 
-What if a coding agent reports a passing test that never ran? Babel checks local execution records before it accepts a result. In the linked example, even an exit code of zero can leave the task unverified.
+[![Babel Desktop with the project sidebar, agent workspace and run inspector](assets/showcase/babel-desktop.png)](https://babel-origin-site.vercel.app/)
 
-TypeScript · Node.js · Electron
+Can a coding agent tell whether a test actually ran? Babel checks local execution records before accepting a result. Even an exit code of zero can leave a task unverified.
 
 [See the verification logic](docs/case-studies/babel.md) · [Get Babel](https://babel-origin-site.vercel.app/)
 
 ### [Monte Carlo Ledger](https://github.com/gthgomez/MonteCarlo-Ledger) · Cash-flow forecasting
 
-Can I buy something today, or should I wait until payday? Change the purchase amount or delay a paycheck in the sample workspace. Watch which bill pushes the projected balance to its lowest point.
-
 [![An $80 sample purchase leaves a low of $1,434.10 today versus $1,514.10 after pay clears](site/media/ledger.jpg)](https://montecarlo-ledger.vercel.app/)
 
-Python · FastAPI · SQLite · TypeScript
+Should I buy today or wait until payday? Change the purchase amount or delay a paycheck to see which bill pushes the projected balance to its lowest point.
 
 [Try the sample](https://montecarlo-ledger.vercel.app/) · [How the comparison works](docs/case-studies/monte-carlo-ledger.md)
 
 ### [Prismatix](https://github.com/gthgomez/Prismatix) · AI infrastructure
 
-Explore how a request gets routed between models. The interactive preview replays recorded examples with synthetic costs. The accounting walkthrough shows why rounding each charge too early can make real usage disappear.
+[![A prerecorded debate compares a modular monolith with microservices and shows the combined recommendation](site/media/prism-debate.jpg)](https://prismatix-app.vercel.app/demo)
 
-TypeScript · Deno · PostgreSQL
+Two models weigh an architecture decision for a five-person startup. The interactive preview uses prerecorded responses and synthetic costs.
 
 [Replay a routing decision](https://prismatix-app.vercel.app/demo) · [Trace the cost calculation](docs/case-studies/prismatix.md)
 
-### More engineering work
+### [Reliquary](https://github.com/gthgomez/reliquary) · Browser RPG
 
-- **[GBA Emulator](https://github.com/gthgomez/GBA_Emulator)** · A C++17 emulator. [Inspect the audio timing test](docs/case-studies/gba-emulator.md) and the limits of current hardware testing.
-- **[Reliquary](https://github.com/gthgomez/reliquary)** · A playable browser RPG. [Explore Elderhall](https://reliquary-dusky.vercel.app/) or [see how duplicate recovery charges are prevented](docs/case-studies/reliquary.md).
-- **[ProofPath](https://github.com/gthgomez/ProofPath)** · An offline learning app. [See what triggers a seven-day Python review](docs/case-studies/proofpath.md). Source is public under proprietary terms.
+[![Rowan encounters three creatures beneath the ancient tree in Binding Grove](site/media/grove-desktop.webp)](https://reliquary-dusky.vercel.app/)
+
+<p><img src="site/media/reliquary.jpg" width="49%" alt="Elderhall in daylight"> <img src="assets/showcase/reliquary-battle.png" width="49%" alt="Earlier turn-based battle against Pebblet"></p>
+
+[Explore Hollowmere](https://reliquary-dusky.vercel.app/) · [How the game prevents duplicate recovery charges](docs/case-studies/reliquary.md)
+
+### [GBA Emulator](https://github.com/gthgomez/GBA_Emulator) · C++17 systems programming
+
+![Pokémon Emerald title screen from a local emulator boot test](assets/showcase/gba-emulator-running.png)
+
+This capture shows a local boot to the title screen. Full-game compatibility and device performance remain open questions.
+
+[Boot record](https://github.com/gthgomez/GBA_Emulator/blob/main/docs/evidence/2026-11-18-emerald-boot.md) · [Inspect the audio timing test](docs/case-studies/gba-emulator.md)
+
+### [ProofPath](https://github.com/gthgomez/ProofPath) · Offline learning
+
+<p><img src="assets/showcase/proofpath-lesson.jpg" width="32%" alt="Read the first Python lesson"> <img src="site/media/proofpath.jpg" width="32%" alt="Inspect a failed check"> <img src="assets/showcase/proofpath-passing.jpg" width="32%" alt="Run the corrected program and pass"></p>
+
+Run Python, inspect a failed check and try again. The source is public under proprietary terms.
+
+[Watch the lesson](https://github.com/gthgomez/ProofPath#see-it-in-action) · [What triggers a seven-day review?](docs/case-studies/proofpath.md)
 
 ### How I work
 
-I define requirements, guide architecture and review changes. I use AI coding agents extensively for implementation and tests. Each walkthrough links to the code and a regression test so you can check the reasoning yourself.
+I define requirements, guide architecture and review changes. I use AI coding agents extensively for implementation and tests. Each walkthrough links to the code and a regression test.
 
 [Engineering approach](docs/how-i-build.md) · [Public repositories](https://github.com/gthgomez?tab=repositories) · [Image sources](site/media/SOURCES.md)

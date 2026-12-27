@@ -8,3 +8,9 @@ These captures illustrate specific workflows. A screenshot alone does not establ
 - **GBA_Emulator** · [Desktop display fixture](https://github.com/gthgomez/GBA_Emulator/blob/535f32218bc2bfc902c35b367a85841e79fbc6bd/build/showcase/desktop-test-pattern.png) · Current README references this exact image of the project-authored SDL synthetic test pattern. It proves neither game compatibility nor device readiness.
 - **ProofPath** · [Failed Python lesson check](https://github.com/gthgomez/ProofPath/blob/05cb9cf4b01e024337cc881c536f0d2199bb8133/docs/showcase/media/03-failing-check.jpg) · The current README links this capture of a failed local starter exercise. It does not validate every assessment added in #65.
 - **reliquary** · [Elderhall daylight](https://github.com/gthgomez/reliquary/blob/bed7b67cea88a16b6dd184c98ed4f521a95fd059/docs/showcase/art-2026-12/elderhall-desktop.webp) · This December art capture is the current README’s Elderhall example. It cannot demonstrate animation or the PLAY-02 repairs.
+
+## Profile gallery
+
+- [Binding Grove](https://github.com/gthgomez/reliquary/blob/bed7b67cea88a16b6dd184c98ed4f521a95fd059/docs/showcase/art-2026-12/grove-desktop.webp) is the original December environment capture.
+- [Prismatix](https://prismatix-app.vercel.app/demo) shows the third tab of the public demo, captured December 26, 2026. The debate uses prerecorded text and synthetic accounting.
+- [Earlier gallery](../../docs/gallery.md) includes the original Babel Desktop PNG and the local Emerald title-screen capture. See the [capture manifest](../../docs/showcase-manifest.json) for provenance and scope. The emulator image shows a single local boot. No game files are included.
