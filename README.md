@@ -2,7 +2,7 @@
 
 I’m Jonathan Gomez Aguilar, a computer science student at Southern New Hampshire University.
 
-[LinkedIn](https://www.linkedin.com/in/jonathan-g-008555138) · [Try a purchase forecast](https://montecarlo-ledger.vercel.app/) · [Play Reliquary](https://reliquary-dusky.vercel.app/) · [Full gallery](docs/gallery.md)
+[Portfolio](https://gthgomez.github.io/gthgomez/) · [LinkedIn](https://www.linkedin.com/in/jonathan-g-008555138) · [Try a purchase forecast](https://montecarlo-ledger.vercel.app/) · [Play Reliquary](https://reliquary-dusky.vercel.app/) · [Full gallery](docs/gallery.md)
 
 ### [Babel](https://github.com/gthgomez/Babel) · AI developer tools
 
@@ -30,11 +30,11 @@ Two models weigh an architecture decision for a five-person startup. The interac
 
 ### [Reliquary](https://github.com/gthgomez/reliquary) · Browser RPG
 
-[![Rowan encounters three creatures beneath the ancient tree in Binding Grove](site/media/grove-desktop.webp)](https://reliquary-dusky.vercel.app/)
+[![Briarling faces Mothwisp as it prepares Gleam in the forest](site/media/forest.jpg)](https://reliquary-dusky.vercel.app/)
 
-<p><img src="site/media/reliquary.jpg" width="49%" alt="Elderhall in daylight"> <img src="assets/showcase/reliquary-battle.png" width="49%" alt="Earlier turn-based battle against Pebblet"></p>
+<p><img src="site/media/reliquary.jpg" width="49%" alt="Elderhall in daylight"> <img src="site/media/grove-desktop.webp" width="49%" alt="Rowan in Binding Grove"></p>
 
-[Explore Hollowmere](https://reliquary-dusky.vercel.app/) · [How the game prevents duplicate recovery charges](docs/case-studies/reliquary.md)
+[Explore Hollowmere](https://reliquary-dusky.vercel.app/) · [Battle renderer](https://github.com/gthgomez/reliquary/blob/main/src/game/render/battle-scene.ts) · [How the game prevents duplicate recovery charges](docs/case-studies/reliquary.md)
 
 ### [GBA Emulator](https://github.com/gthgomez/GBA_Emulator) · C++17 systems programming
 

@@ -67,6 +67,8 @@ The title screen documents one local boot. It does not establish gameplay compat
 
 ## Reliquary
 
+![Briarling and Mothwisp in the forest](../site/media/forest.jpg)
+
 ![Binding Grove](../site/media/grove-desktop.webp)
 
 ![Elderhall](../site/media/reliquary.jpg)
