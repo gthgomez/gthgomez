@@ -2,7 +2,7 @@
 
 I’m Jonathan Gomez Aguilar, a computer science student at Southern New Hampshire University.
 
-[LinkedIn](https://www.linkedin.com/in/jonathan-g-008555138) · [Try a purchase forecast](https://montecarlo-ledger.vercel.app/) · [Play Reliquary](https://reliquary-dusky.vercel.app/) · [Full gallery](docs/gallery.md)
+[Portfolio](https://gthgomez.github.io/gthgomez/) · [LinkedIn](https://www.linkedin.com/in/jonathan-g-008555138) · [Try a purchase forecast](https://montecarlo-ledger.vercel.app/) · [Play Reliquary](https://reliquary-dusky.vercel.app/) · [Full gallery](docs/gallery.md)
 
 ### [Babel](https://github.com/gthgomez/Babel) · AI developer tools
 
@@ -22,19 +22,21 @@ Should I buy today or wait until payday? Change the purchase amount or delay a p
 
 ### [Prismatix](https://github.com/gthgomez/Prismatix) · AI infrastructure
 
-[![A prerecorded debate compares a modular monolith with microservices and shows the combined recommendation](site/media/prism-debate.jpg)](https://prismatix-app.vercel.app/demo)
+[![Prismatix live workspace with Chat, Compare, Debate and automatic routing](site/media/pxhome.jpg)](https://prismatix-app.vercel.app/)
 
-Two models weigh an architecture decision for a five-person startup. The interactive preview uses prerecorded responses and synthetic costs.
+<p><img width="49%" src="site/media/pxanswer.jpg" alt="A live answer about model selection with a final cost receipt"> <img width="49%" src="site/media/pxcode.jpg" alt="Python code rendered in a live OpenAI response"></p>
 
-[Replay a routing decision](https://prismatix-app.vercel.app/demo) · [Trace the cost calculation](docs/case-studies/prismatix.md)
+These examples came from live OpenAI requests. The first used automatic routing. The second asked how to check whether a test ran.
+
+[Open Prismatix](https://prismatix-app.vercel.app/) · [Trace the cost calculation](docs/case-studies/prismatix.md)
 
 ### [Reliquary](https://github.com/gthgomez/reliquary) · Browser RPG
 
-[![Rowan encounters three creatures beneath the ancient tree in Binding Grove](site/media/grove-desktop.webp)](https://reliquary-dusky.vercel.app/)
+[![Briarling faces Mothwisp as it prepares Gleam in the forest](site/media/forest.jpg)](https://reliquary-dusky.vercel.app/)
 
-<p><img src="site/media/reliquary.jpg" width="49%" alt="Elderhall in daylight"> <img src="assets/showcase/reliquary-battle.png" width="49%" alt="Earlier turn-based battle against Pebblet"></p>
+<p><img src="site/media/reliquary.jpg" width="49%" alt="Elderhall in daylight"> <img src="site/media/grove-desktop.webp" width="49%" alt="Rowan in Binding Grove"></p>
 
-[Explore Hollowmere](https://reliquary-dusky.vercel.app/) · [How the game prevents duplicate recovery charges](docs/case-studies/reliquary.md)
+[Explore Hollowmere](https://reliquary-dusky.vercel.app/) · [Battle renderer](https://github.com/gthgomez/reliquary/blob/main/src/game/render/battle-scene.ts) · [How the game prevents duplicate recovery charges](docs/case-studies/reliquary.md)
 
 ### [GBA Emulator](https://github.com/gthgomez/GBA_Emulator) · C++17 systems programming
 
