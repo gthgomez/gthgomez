@@ -1,0 +1,10 @@
+# Portfolio images
+
+These captures illustrate specific workflows. A screenshot alone does not establish current release status or test coverage. Source links identify the reference used.
+
+- **Babel** · [Desktop welcome screen](https://github.com/gthgomez/gthgomez/blob/cbd1b9238627669234a595af7e9a9247506d2015/assets/showcase/babel-desktop.png) · Older setup capture predates the reliability work in #728. It must not be used as evidence of the current verifier.
+- **MonteCarlo-Ledger** · [Purchase-first sample workspace](https://montecarlo-ledger.vercel.app/) · The deployed sample compares the lowest scheduled balance before and after payday. It replaces the older Decision Studio capture.
+- **Prismatix** · [Architecture replay](https://github.com/gthgomez/Prismatix/blob/807ec867f5b073e6e512f409c778fc3b4d0aaf40/docs/showcase/media/02-architecture.jpg) · The architecture scenario and synthetic data label agree with the public preview inspected in the profile audit. This image cannot establish live provider behavior.
+- **GBA_Emulator** · [Desktop display fixture](https://github.com/gthgomez/GBA_Emulator/blob/535f32218bc2bfc902c35b367a85841e79fbc6bd/build/showcase/desktop-test-pattern.png) · Current README references this exact image of the project-authored SDL synthetic test pattern. It proves neither game compatibility nor device readiness.
+- **ProofPath** · [Failed Python lesson check](https://github.com/gthgomez/ProofPath/blob/05cb9cf4b01e024337cc881c536f0d2199bb8133/docs/showcase/media/03-failing-check.jpg) · The current README links this capture of a failed local starter exercise. It does not validate every assessment added in #65.
+- **reliquary** · [Elderhall daylight](https://github.com/gthgomez/reliquary/blob/bed7b67cea88a16b6dd184c98ed4f521a95fd059/docs/showcase/art-2026-12/elderhall-desktop.webp) · This December art capture is the current README’s Elderhall example. It cannot demonstrate animation or the PLAY-02 repairs.

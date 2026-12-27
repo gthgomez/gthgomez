@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jonathan Gomez Aguilar · Software engineering</title>
+<meta name="description" content="Explore Jonathan Gomez Aguilar’s work in backend engineering, AI infrastructure, developer tools, emulation and interactive software.">
+<link rel="stylesheet" href="styles.css"><script src="filters.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#work">Skip to projects</a>
+<header>
+  <a href="#top" class="brand"><span aria-hidden="true">JG</span> Jonathan Gomez Aguilar</a>
+  <nav aria-label="Main"><a href="#work">Projects</a><a href="#lab">Reliability lab</a><a href="#about">About</a></nav>
+</header>
+<main>
+  <section class="hero" aria-labelledby="intro">
+    <div>
+      <p class="tag">Backend · AI infrastructure</p>
+      <h1 id="intro">Software you<br> can <em>check.</em></h1>
+      <p class="lead">I’m Jonathan, a computer science student at SNHU. I build tools that show how they reached a decision, from coding agents to cash-flow forecasts.</p>
+      <div class="actions"><a class="primary" href="#work">Explore projects ↓</a><a href="https://github.com/gthgomez">GitHub ↗︎</a><a href="https://linkedin.com/in/gthgomez">LinkedIn ↗︎</a></div>
+    </div>
+    <img class="figure" src="stack.svg" alt="Three layers of a decision, from input through execution to evidence">
+  </section>
+  <section id="work" aria-labelledby="work-title">
+    <p class="tag">01 / Selected work</p>
+    <div class="heading"><h2 id="work-title">Projects</h2>
+      <div id="filters" role="group" aria-label="Filter projects" hidden>
+        <button aria-pressed="true" data-filter="all">All</button>
+        <button aria-pressed="false" data-filter="ai">AI tools</button>
+        <button aria-pressed="false" data-filter="apps">Applications</button>
+        <button aria-pressed="false" data-filter="systems">Systems &amp; games</button>
+      </div>
+    </div>
+    <p class="sr" role="status" id="count"></p>
+    <div class="grid">
+      <article data-category="ai" id="babel">
+        <a class="preview" href="media/babel.jpg" aria-label="Enlarge Babel screenshot"><img src="media/babel.jpg" alt="Babel coding workspace"></a>
+        <div><small>TypeScript · Node.js · Electron</small>
+        <h3>Babel</h3>
+        <p>A coding agent that runs locally. Inspect the patch and see which checks support its completion report.</p>
+        <div class="links"><a href="https://babel-origin-site.vercel.app/">Explore Babel</a><a href="https://github.com/gthgomez/Babel" aria-label="Source for Babel">Source</a><a href="#verification">Verification</a></div></div>
+      </article>
+      <article data-category="apps" id="ledger">
+        <a class="preview" href="media/ledger.jpg" aria-label="Enlarge MonteCarlo Ledger screenshot"><img src="media/ledger.jpg" alt="MonteCarlo Ledger sample workspace"></a>
+        <div><small>Python · FastAPI · SQLite</small>
+        <h3>MonteCarlo Ledger</h3>
+        <p>Should you buy today or wait until payday? Compare how low your balance could fall between bills and deposits.</p>
+        <div class="links"><a href="https://montecarlo-ledger.vercel.app/">Try Ledger</a><a href="https://github.com/gthgomez/MonteCarlo-Ledger" aria-label="Source for MonteCarlo Ledger">Source</a><a href="#forecasting">Forecasting</a></div></div>
+      </article>
+      <article data-category="ai" id="prismatix">
+        <a class="preview" href="media/prismatix.jpg" aria-label="Enlarge Prismatix screenshot"><img src="media/prismatix.jpg" alt="Prismatix model routing preview"></a>
+        <div><small>TypeScript · Deno · PostgreSQL</small>
+        <h3>Prismatix</h3>
+        <p>Compare how requests reach different AI models. The interactive preview uses prerecorded responses and synthetic costs.</p>
+        <div class="links"><a href="https://prismatix-app.vercel.app/demo">Explore preview</a><a href="https://github.com/gthgomez/Prismatix" aria-label="Source for Prismatix">Source</a><a href="#accounting">Accounting</a></div></div>
+      </article>
+      <article data-category="systems" id="gba">
+        <a class="preview" href="media/gba.jpg" aria-label="Enlarge GBA Emulator screenshot"><img src="media/gba.jpg" alt="Striped test fixture rendered by the emulator"></a>
+        <div><small>C++17 · SDL · CMake</small>
+        <h3>GBA Emulator</h3>
+        <p>A portable emulator for studying how processor timing, memory access, audio and video interact. Hardware conformance is still a work in progress.</p>
+        <div class="links"><a href="https://github.com/gthgomez/GBA_Emulator" aria-label="Source for GBA Emulator">Source</a><a href="#timing">Timing</a></div></div>
+      </article>
+      <article data-category="systems" id="reliquary">
+        <a class="preview" href="media/reliquary.jpg" aria-label="Enlarge Reliquary screenshot"><img src="media/reliquary.jpg" alt="A scene from Elderhall"></a>
+        <div><small>TypeScript · React · Canvas</small>
+        <h3>Reliquary</h3>
+        <p>Explore Hollowmere and bind creatures in a playable fantasy RPG prototype. Battle rules run independently of the browser animation loop.</p>
+        <div class="links"><a href="https://reliquary-dusky.vercel.app/">Play Reliquary</a><a href="https://github.com/gthgomez/reliquary" aria-label="Source for Reliquary">Source</a><a href="#playtesting">Playtesting</a></div></div>
+      </article>
+      <article data-category="apps" id="proofpath">
+        <a class="preview" href="media/proofpath.jpg" aria-label="Enlarge ProofPath screenshot"><img src="media/proofpath.jpg" alt="ProofPath failed lesson check"></a>
+        <div><small>React Native · Pyodide · SQLite</small>
+        <h3>ProofPath</h3>
+        <p>An offline-first learning app. Run Python, inspect a failed check and fix the program. The code is publicly readable and proprietary.</p>
+        <div class="links"><a href="https://github.com/gthgomez/ProofPath#see-it-in-action">Watch the workflow</a><a href="https://github.com/gthgomez/ProofPath" aria-label="Source for ProofPath">Source</a><a href="#grading">Grading</a></div></div>
+      </article>
+    </div>
+  </section>
+  <section id="lab" aria-labelledby="lab-title">
+    <p class="tag">02 / Engineering notes</p>
+    <h2 id="lab-title">Reliability lab</h2>
+    <p class="lead">Six questions I use to review a change. Expand each one for a way to test it and the related work on GitHub.</p>
+    <details id="verification"><summary>Can an agent claim success with stale results?</summary><p>Run a passing check, then edit the file it covered. Review the final report for a claim that depends on the old result. The current change needs fresh evidence. <a href="https://github.com/gthgomez/Babel/pull/728">Babel #728</a></p></details>
+    <details id="forecasting"><summary>Can a positive ending balance hide a shortfall?</summary><p>Start with $100, pay $120 in rent, then receive $200. The final $180 hides a temporary deficit of $20. Compare the low point with the ending balance when payday moves. <a href="https://github.com/gthgomez/MonteCarlo-Ledger/pull/78">MonteCarlo Ledger #78</a></p></details>
+    <details id="accounting"><summary>Where can tiny model charges disappear?</summary><p>Compare ten synthetic charges of $0.004 with a single $0.04 charge. Rounding each item to cents before adding them loses the full amount. Check both totals, including background work. <a href="https://github.com/gthgomez/Prismatix/pull/84">Prismatix #84</a></p></details>
+    <details id="timing"><summary>Does a clean frame prove correct timing?</summary><p>A screenshot captures output at one instant. Compare memory and timing fixtures with expected results, then inspect audio and frame continuity during playback. <a href="https://github.com/gthgomez/GBA_Emulator/pull/73">GBA Emulator #73</a></p></details>
+    <details id="playtesting"><summary>Can a player finish the first boss journey?</summary><p>Trace the journey from a fresh save using touch and keyboard separately. Reload before the encounter and check whether the player can still reach the objective and progress afterward. <a href="https://github.com/gthgomez/reliquary/pull/122">Reliquary #122</a></p></details>
+    <details id="grading"><summary>Does a solution work beyond the example?</summary><p>Compare a program that prints a known answer with one that computes it. Change the inputs to find out whether the grader distinguishes them. <a href="https://github.com/gthgomez/ProofPath/pull/65">ProofPath #65</a></p></details>
+  </section>
+  <section id="about" aria-labelledby="about-title">
+    <p class="tag">03 / About</p>
+    <h2 id="about-title">How I work</h2>
+    <p class="lead">I study computer science at Southern New Hampshire University. I use AI coding agents extensively for implementation and tests. I define requirements, guide architecture, investigate failures and review the results.</p>
+    <a class="primary" href="https://linkedin.com/in/gthgomez">Connect on LinkedIn ↗︎</a>
+  </section>
+</main>
+<footer>Jonathan Gomez Aguilar <a href="#top">Back to top ↑</a></footer>
+</body>
+</html>
