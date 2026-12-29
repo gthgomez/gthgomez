@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report and order fixes · Jonathan Gomez Aguilar</title>
+<meta name="description" content="Trace a duplicate order or a reporting error to the exact rows behind it. Try two synthetic examples and see the diagnosis and repair options.">
+<style>
+:root {
+  --ink:#111e3a; --accent:#1743cf; --line:#cbd5e3; --body:#414f68; --tint:#edf2ff;
+  --green:#046245; --warn:#9d3b0b;
+  font:100%/1.55 Arial,sans-serif; background:#f8faff; color:var(--ink)
+}
+* { box-sizing:border-box }
+[hidden] { display:none!important }
+body { width:90%; max-width:1160px; margin:auto; overflow-wrap:anywhere }
+a { color:var(--accent); font-weight:600; text-underline-offset:4px }
+a:hover { color:#0b267a; text-decoration:underline }
+:focus-visible { outline:3px solid #bd4215; outline-offset:4px }
+.skip:not(:focus),.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+header,nav,footer,.brand,.links,.bar,.buttons,.metrics { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem 1.2rem }
+header,footer,.bar { justify-content:space-between }
+header,footer { padding:1.2rem 0; font-size:.95rem }
+header a,footer a,.links a,.primary,button { display:inline-flex; align-items:center; min-height:44px }
+header a { text-decoration:none; color:inherit }
+.brand { gap:.7rem; letter-spacing:-.03em; font-size:1.1rem }
+.brand span { color:white; padding:.45rem .6rem; background:var(--accent); border-radius:11px; letter-spacing:-.07em }
+section,footer { border-top:1px solid var(--line) }
+section { padding:3rem 0; padding:clamp(2.2rem,5vw,4rem) 0 }
+.grid { display:grid; grid-template-columns:.95fr 1.05fr; align-items:center; gap:1.7rem; gap:clamp(1.5rem,5vw,4.5rem) }
+.tag,.label { color:var(--accent); font:600 .8rem/1.5 monospace; letter-spacing:.08em; text-transform:uppercase; margin:0 }
+h1,h2,h3 { margin:0; line-height:1.05; letter-spacing:-.055em }
+h1 { font-size:3.4rem; font-size:clamp(3.3rem,5.8vw,5.2rem) }
+h2 { font-size:2.45rem; font-size:clamp(2.3rem,4.5vw,3.45rem) }
+h3 { font-size:1.55rem; font-size:clamp(1.55rem,2.5vw,2rem); letter-spacing:-.04em }
+em { color:var(--accent); font-family:Georgia,serif; font-weight:400 }
+.tag { margin-bottom:.9rem }
+p { color:var(--body); margin:.9rem 0; max-width:65ch }
+.lead { font-size:clamp(1.05rem,1.5vw,1.2rem); margin:1rem 0 1.35rem }
+button { cursor:pointer; background:white; border:1px solid #8795af; border-radius:8px; padding:.55rem .9rem; font:600 .93rem Arial,sans-serif; color:var(--ink); justify-content:center }
+button:hover { border-color:var(--accent); background:var(--tint) }
+.primary { color:white; background:var(--accent); border:1px solid var(--accent); border-radius:8px; padding:.7rem 1rem; text-decoration:none }
+.primary:hover { background:#0b267a; color:white }
+.panel { padding:1rem; padding:clamp(1rem,2.3vw,2rem); border:1px solid var(--line); border-radius:16px; background:white; min-width:0 }
+.bar { margin-bottom:1rem; gap:.35rem .8rem }
+.bar .id { color:var(--body); font:600 .8rem/1.4 monospace }
+.metrics { gap:1px; margin:.85rem 0; border:1px solid var(--line); background:var(--line); border-radius:10px; overflow:hidden; flex-wrap:nowrap }
+.metric { background:var(--tint); padding:.8rem; flex:1; text-align:center }
+.metric span { display:block; color:var(--body); font-size:.92rem }
+.metric strong { display:block; font:600 2.15rem/1.2 monospace; letter-spacing:-.05em; color:var(--accent) }
+.status { color:var(--warn); font-weight:700; margin:0 }
+.good { color:var(--green) }
+.notes { font-size:.94rem; margin:.28rem 0 .9rem }
+.inputs { border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:.8rem 0; display:grid; grid-template-columns:1fr 1fr; gap:.75rem; margin-bottom:.95rem }
+.inputs b { display:block; font-size:.88rem }
+.inputs span { display:block; font:500 .96rem/1.65 monospace; color:var(--body) }
+.inputs i { font-style:normal; color:var(--accent); font-weight:700 }
+.buttons { gap:.55rem }
+.buttons button { flex:auto }
+.footnote { font-size:.88rem; margin:.9rem 0 0 }
+details { border-top:1px solid var(--line); margin-top:1rem }
+summary { cursor:pointer; color:var(--accent); font-weight:600; padding:.65rem 0 0; font-size:.94rem; min-height:44px }
+ol { margin:.6rem 0 0; padding-left:1.4rem; color:var(--body); font-size:.95rem }
+ol li { padding:.22rem 0 }
+.pricing { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.35rem; margin-top:1.7rem }
+.price { display:block; color:var(--accent); font-size:2.2rem; letter-spacing:-.05em; margin:.75rem 0 .45rem; line-height:1.12 }
+.price small { font:bold .96rem Arial,sans-serif; letter-spacing:0 }
+.pricing p:last-child { margin-bottom:0 }
+#scope p { max-width:85ch }
+blockquote { margin:.8rem 0 1.2rem; font-size:1.1rem }
+@media(max-width:860px) {
+  .grid { grid-template-columns:1fr; gap:1.45rem }
+  h1 { font-size:2.5rem; font-size:clamp(2.5rem,10.5vw,4rem) }
+  .lead { margin:.75rem 0 1rem }
+  section { padding:1.9rem 0 }
+  .pricing { grid-template-columns:1fr; gap:.9rem }
+}
+@media(max-width:570px) {
+  header { gap:.1rem; padding:.7rem 0 .2rem }
+  nav { width:100%; justify-content:space-between; gap:.25rem; font-size:.9rem }
+  .links { gap:.25rem .85rem; font-size:.93rem }
+  .metric { padding:.7rem .2rem }
+  .metric span,.inputs span { font-size:.86rem }
+  .metric strong { font-size:1.9rem }
+  .tag,.label,.bar .id { font-size:.75rem }
+  .panel { padding:.95rem }
+  .buttons button { padding:.65rem .55rem; font-size:.88rem }
+  .inputs { gap:.5rem }
+  .pricing { margin-top:1.15rem }
+  .primary { padding:.65rem .8rem }
+}
+
+@media print {
+  header,footer,button,.links { display:none!important }
+  body { width:100%; background:white }
+  .grid { display:block }
+  section { padding:1rem 0 }
+  .panel { break-inside:avoid }
+  h1 { font-size:2.5rem }
+  h2 { font-size:2rem }
+}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#demo">Skip to sample report</a>
+<header>
+  <a class="brand" href="https://gthgomez.github.io/gthgomez/"><span aria-hidden="true">JG</span> Jonathan Gomez Aguilar</a>
+  <nav aria-label="Services"><a href="#demo">Report</a><a href="#orders">Orders</a><a href="#scope">Pricing</a><a href="#contact">Contact</a></nav>
+</header>
+<main>
+<section class="grid" aria-labelledby="title">
+  <div>
+    <p class="tag">Reporting &amp; order repair</p>
+    <h1 id="title">The balance is right. Why are returns <em>doubled?</em></h1>
+    <p class="lead">I trace a mismatch to the rows that caused it. You get the affected records, an explanation and a manual check your team can repeat.</p>
+    <div class="links"><a class="primary" href="#scope">See pricing from $150 ↓</a><a href="#contact">Ask about a fix</a></div>
+  </div>
+  <article class="panel" id="demo" aria-labelledby="report-title">
+    <div class="bar"><span class="label">Synthetic example</span><span class="id">Item A · Units</span></div>
+    <h3 id="report-title">One item, four records</h3>
+    <div role="status" aria-atomic="true">
+      <div class="metrics">
+        <div class="metric"><span>Picked</span><strong id="picked">8</strong></div>
+        <div class="metric"><span>Returned</span><strong id="returned">8</strong></div>
+        <div class="metric"><span>Net out</span><strong id="net">0</strong></div>
+      </div>
+      <p id="status" class="status">The report counts each record twice.</p>
+      <p id="why" class="notes">It pairs every pick with every return. Both totals double, but the balance still reads zero.</p>
+    </div>
+    <div class="inputs" aria-label="Original records">
+      <div><b>Pick records</b><span>P1 &nbsp; <i>2 units</i></span><span>P2 &nbsp; <i>2 units</i></span><span id="row3" hidden>P3 &nbsp; <i>1 unit</i></span></div>
+      <div><b>Return records</b><span>R1 &nbsp; <i>1 unit</i></span><span>R2 &nbsp; <i>3 units</i></span></div>
+    </div>
+    <div class="buttons" hidden data-js>
+      <button class="primary" id="repair" type="button">Count each record once</button>
+      <button id="extra" type="button">Add a pick</button>
+    </div>
+    <noscript><p>Add the two picks and the two returns separately. Both totals are four units. With one more unit picked, the correct balance is +1, while the faulty report gives −2.</p></noscript>
+    <details><summary>Check the calculation</summary>
+      <p class="notes" id="pairs">The report builds four pairs, P1/R1, P1/R2, P2/R1 and P2/R2. Add each side separately to get four picked and four returned.</p>
+      <p class="notes">Each movement has its own ID. Both picks of two units count, even though their quantities match.</p>
+    </details>
+  </article>
+</section>
+<section id="orders" class="grid" aria-labelledby="orders-title">
+  <div>
+    <p class="tag">Order automation</p>
+    <h2 id="orders-title">One checkout.<br>Two <em>print jobs?</em></h2>
+    <p class="lead">The printer accepted the order, but its reply got lost. Retrying immediately can create a second job. Try checking the order ID first.</p>
+    <p>When the printer can’t confirm the order, the safe next step in this example is a review. A real fix depends on what the vendor can verify.</p>
+  </div>
+  <article class="panel" aria-labelledby="order-title">
+    <div class="bar"><span class="label">Synthetic example</span><span class="id">Order 104</span></div>
+    <h3 id="order-title">No confirmation received</h3>
+    <div role="status" aria-atomic="true">
+      <div class="metrics">
+        <div class="metric"><span>Orders</span><strong>1</strong></div>
+        <div class="metric"><span>Print jobs</span><strong id="jobs">2</strong></div>
+      </div>
+      <p class="status" id="order-status">Immediate retry created a duplicate.</p>
+      <ol id="order-log">
+        <li>Order 104 was saved. Its reply never arrived.</li>
+        <li>The store sent the same order again.</li>
+        <li>The printer created a second job.</li>
+      </ol>
+    </div>
+    <div class="buttons" style="margin-top:1rem" data-js hidden>
+      <button type="button" class="primary" id="lookup">Check ID first</button>
+      <button type="button" id="offline">Try failed lookup</button>
+    </div>
+    <noscript><p>An ID lookup finds the first job. The store skips the retry and keeps one print job.</p></noscript>
+    <p class="footnote">Each test starts from the same lost reply. Counts show the simulated printer’s records. No orders are sent.</p>
+  </article>
+</section>
+<section id="scope" aria-labelledby="price-title">
+  <p class="tag">Pricing · USD</p>
+  <h2 id="price-title">Start with one discrepancy.</h2>
+  <div class="pricing">
+    <article class="panel">
+      <h3>Find the cause</h3>
+      <strong class="price">$150 <small>estimate</small></strong>
+      <p>I compare one redacted export with one report or order log. You receive the affected rows, an explanation and a step-by-step manual check to reproduce the issue.</p>
+    </article>
+    <article class="panel">
+      <h3>Repair and retest</h3>
+      <strong class="price">$395 <small>estimated total</small></strong>
+      <p>Includes the diagnosis, one agreed query or formula fix on a copy, and a regression test that flags the same error in future data. If you already paid $150 for this diagnosis, the remaining estimate is $245.</p>
+    </article>
+  </div>
+  <p>We’ll confirm scope and price before starting. New integrations, live deployment and ongoing support are outside these estimates.</p>
+  <a href="https://github.com/gthgomez/gthgomez/blob/main/docs/case-studies/prismatix.md">See how I trace costs in Prismatix ↗︎</a>
+</section>
+<section id="contact" class="grid" aria-labelledby="contact-title">
+  <div>
+    <p class="tag">Get in touch</p>
+    <h2 id="contact-title">Which numbers disagree?</h2>
+    <p class="lead">Start with the symptom and column names only. Leave out customer records, private files and credentials.</p>
+    <p>Already in an email conversation with me? Reply there or connect on LinkedIn.</p>
+  </div>
+  <div class="panel">
+    <p class="label">Example message</p>
+    <blockquote id="message">Our returns count looks high, but the final balance matches. The columns are order_id, return_id and units. Could you check whether a diagnosis fits?</blockquote>
+    <div class="links">
+      <a class="primary" href="https://www.linkedin.com/in/jonathan-g-008555138">Connect on LinkedIn ↗︎</a>
+      <button id="copy" data-js hidden type="button">Copy example</button>
+    </div>
+    <p class="footnote" role="status" id="copied">Edit the example to match your report.</p>
+  </div>
+</section>
+</main>
+<footer><a href="https://gthgomez.github.io/gthgomez/">← Portfolio</a> <a href="#top">Back to top ↑</a></footer>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const sum = rows => rows.reduce((total, row) => total + row.units, 0);
+const units = n => n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '0';
+let repaired = false;
+let extra = false;
+
+function renderReport() {
+  const picks = [{id:'P1',units:2}, {id:'P2',units:2}];
+  if (extra) picks.push({id:'P3',units:1});
+  const returns = [{id:'R1',units:1}, {id:'R2',units:3}];
+  const pairs = picks.flatMap(pick => returns.map(back => ({pick,back})));
+  const shipped = repaired ? sum(picks) : sum(pairs.map(pair => pair.pick));
+  const returned = repaired ? sum(returns) : sum(pairs.map(pair => pair.back));
+  const net = shipped - returned;
+  const reference = sum(picks) - sum(returns);
+  el('report-title').textContent = extra ? 'One item, five records' : 'One item, four records';
+  el('row3').hidden = !extra;
+  el('picked').textContent = shipped;
+  el('returned').textContent = returned;
+  el('net').textContent = units(net);
+  el('status').classList.toggle('good', repaired);
+  el('status').textContent = repaired ? 'Each record counts once.' :
+    extra ? 'The report gets the direction wrong.' : 'The report counts each record twice.';
+  el('why').textContent = repaired
+    ? (extra ? 'Five units out and four back leave one unit out. The old report showed −2.' :
+      'Four units out and four back. The balance stays at zero. Add a pick to test the fix.')
+    : (extra ? 'Pairing three picks with two returns gives −2. The actual balance is +1.' :
+      'It pairs every pick with every return. Both totals double, but the balance still reads zero.');
+  el('repair').textContent = repaired ? 'Show faulty report' : 'Count each record once';
+  el('extra').textContent = extra ? 'Undo extra pick' : 'Add a pick';
+  el('pairs').textContent = 'The original report creates ' + pairs.length + ' pairs (' +
+    pairs.map(({pick,back}) => pick.id + '/' + back.id).join(', ') +
+    '). Count picks and returns separately for ' + sum(picks) + ' picked, ' +
+    sum(returns) + ' returned and a balance of ' + units(reference) + '.';
+}
+el('repair').onclick = () => { repaired = !repaired; renderReport(); };
+el('extra').onclick = () => { extra = !extra; renderReport(); };
+
+let mode = 'retry';
+function renderOrder(next) {
+  mode = next;
+  const jobs = [{orderId:104}];
+  const log = ['Order 104 was saved. Its reply never arrived.'];
+  let result;
+  if (mode === 'retry') {
+    jobs.push({orderId:104});
+    log.push('The store sent the same order again.', 'The printer created a second job.');
+    result = 'Immediate retry created a duplicate.';
+  } else if (mode === 'offline') {
+    log.push('The printer did not answer the lookup.', 'The store held the order for review and skipped the retry.');
+    result = 'Order status unknown. Review required.';
+  } else if (jobs.some(job => job.orderId === 104)) {
+    log.push('The store found order 104 at the printer.', 'It used the existing job and skipped the retry.');
+    result = 'ID check found the original job.';
+  }
+  el('jobs').textContent = jobs.length;
+  el('order-status').textContent = result;
+  el('order-status').classList.toggle('good', mode === 'check');
+  const steps = el('order-log').children;
+  log.forEach((text,index) => { steps[index].textContent = text; });
+  el('lookup').textContent = mode === 'check' ? 'Retry immediately' : 'Check ID first';
+  el('offline').textContent = mode === 'offline' ? 'Retry immediately' : 'Try failed lookup';
+}
+el('lookup').onclick = () => renderOrder(mode === 'check' ? 'retry' : 'check');
+el('offline').onclick = () => renderOrder(mode === 'offline' ? 'retry' : 'offline');
+el('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(el('message').textContent);
+    el('copied').textContent = 'Copied. Edit the example before sending it.';
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(el('message'));
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    el('copied').textContent = 'The example is selected. Use Copy on your device.';
+  }
+};
+renderReport();
+renderOrder('retry');
+document.querySelectorAll('[data-js]').forEach(element => { element.hidden = false; });
+</script>
+</body>
+</html>
