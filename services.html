@@ -3,294 +3,632 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Report and order fixes · Jonathan Gomez Aguilar</title>
-<meta name="description" content="Trace a duplicate order or a reporting error to the exact rows behind it. Try two synthetic examples and see the diagnosis and repair options.">
+<title>Report fixes &amp; duplicate order checks · Jonathan Gomez Aguilar</title>
+<meta name="description" content="See how to catch inflated returns and duplicate orders. I trace one discrepancy for an estimated $150, or repair and retest a copy for $395 total.">
+<meta name="theme-color" content="#fbfcff">
 <style>
 :root {
-  --ink:#111e3a; --accent:#1743cf; --line:#cbd5e3; --body:#414f68; --tint:#edf2ff;
-  --green:#046245; --warn:#9d3b0b;
-  font:100%/1.55 Arial,sans-serif; background:#f8faff; color:var(--ink)
+  --ink: #101e3b;
+  --blue: #1645cf;
+  --text: #40516c;
+  --quiet: #55657d;
+  --line: #d4ddea;
+  --coral: #b93d21;
+  --wash: #f1f5fc;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  background: #fbfcff;
+  color: var(--ink);
+  font: 100%/1.55 "Helvetica Neue", Arial, sans-serif;
 }
-* { box-sizing:border-box }
-[hidden] { display:none!important }
-body { width:90%; max-width:1160px; margin:auto; overflow-wrap:anywhere }
-a { color:var(--accent); font-weight:600; text-underline-offset:4px }
-a:hover { color:#0b267a; text-decoration:underline }
-:focus-visible { outline:3px solid #bd4215; outline-offset:4px }
-.skip:not(:focus),.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
-header,nav,footer,.brand,.links,.bar,.buttons,.metrics { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem 1.2rem }
-header,footer,.bar { justify-content:space-between }
-header,footer { padding:1.2rem 0; font-size:.95rem }
-header a,footer a,.links a,.primary,button { display:inline-flex; align-items:center; min-height:44px }
-header a { text-decoration:none; color:inherit }
-.brand { gap:.7rem; letter-spacing:-.03em; font-size:1.1rem }
-.brand span { color:white; padding:.45rem .6rem; background:var(--accent); border-radius:11px; letter-spacing:-.07em }
-section,footer { border-top:1px solid var(--line) }
-section { padding:3rem 0; padding:clamp(2.2rem,5vw,4rem) 0 }
-.grid { display:grid; grid-template-columns:.95fr 1.05fr; align-items:center; gap:1.7rem; gap:clamp(1.5rem,5vw,4.5rem) }
-.tag,.label { color:var(--accent); font:600 .8rem/1.5 monospace; letter-spacing:.08em; text-transform:uppercase; margin:0 }
-h1,h2,h3 { margin:0; line-height:1.05; letter-spacing:-.055em }
-h1 { font-size:3.4rem; font-size:clamp(3.3rem,5.8vw,5.2rem) }
-h2 { font-size:2.45rem; font-size:clamp(2.3rem,4.5vw,3.45rem) }
-h3 { font-size:1.55rem; font-size:clamp(1.55rem,2.5vw,2rem); letter-spacing:-.04em }
-em { color:var(--accent); font-family:Georgia,serif; font-weight:400 }
-.tag { margin-bottom:.9rem }
-p { color:var(--body); margin:.9rem 0; max-width:65ch }
-.lead { font-size:clamp(1.05rem,1.5vw,1.2rem); margin:1rem 0 1.35rem }
-button { cursor:pointer; background:white; border:1px solid #8795af; border-radius:8px; padding:.55rem .9rem; font:600 .93rem Arial,sans-serif; color:var(--ink); justify-content:center }
-button:hover { border-color:var(--accent); background:var(--tint) }
-.primary { color:white; background:var(--accent); border:1px solid var(--accent); border-radius:8px; padding:.7rem 1rem; text-decoration:none }
-.primary:hover { background:#0b267a; color:white }
-.panel { padding:1rem; padding:clamp(1rem,2.3vw,2rem); border:1px solid var(--line); border-radius:16px; background:white; min-width:0 }
-.bar { margin-bottom:1rem; gap:.35rem .8rem }
-.bar .id { color:var(--body); font:600 .8rem/1.4 monospace }
-.metrics { gap:1px; margin:.85rem 0; border:1px solid var(--line); background:var(--line); border-radius:10px; overflow:hidden; flex-wrap:nowrap }
-.metric { background:var(--tint); padding:.8rem; flex:1; text-align:center }
-.metric span { display:block; color:var(--body); font-size:.92rem }
-.metric strong { display:block; font:600 2.15rem/1.2 monospace; letter-spacing:-.05em; color:var(--accent) }
-.status { color:var(--warn); font-weight:700; margin:0 }
-.good { color:var(--green) }
-.notes { font-size:.94rem; margin:.28rem 0 .9rem }
-.inputs { border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:.8rem 0; display:grid; grid-template-columns:1fr 1fr; gap:.75rem; margin-bottom:.95rem }
-.inputs b { display:block; font-size:.88rem }
-.inputs span { display:block; font:500 .96rem/1.65 monospace; color:var(--body) }
-.inputs i { font-style:normal; color:var(--accent); font-weight:700 }
-.buttons { gap:.55rem }
-.buttons button { flex:auto }
-.footnote { font-size:.88rem; margin:.9rem 0 0 }
-details { border-top:1px solid var(--line); margin-top:1rem }
-summary { cursor:pointer; color:var(--accent); font-weight:600; padding:.65rem 0 0; font-size:.94rem; min-height:44px }
-ol { margin:.6rem 0 0; padding-left:1.4rem; color:var(--body); font-size:.95rem }
-ol li { padding:.22rem 0 }
-.pricing { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.35rem; margin-top:1.7rem }
-.price { display:block; color:var(--accent); font-size:2.2rem; letter-spacing:-.05em; margin:.75rem 0 .45rem; line-height:1.12 }
-.price small { font:bold .96rem Arial,sans-serif; letter-spacing:0 }
-.pricing p:last-child { margin-bottom:0 }
-#scope p { max-width:85ch }
-blockquote { margin:.8rem 0 1.2rem; font-size:1.1rem }
-@media(max-width:860px) {
-  .grid { grid-template-columns:1fr; gap:1.45rem }
-  h1 { font-size:2.5rem; font-size:clamp(2.5rem,10.5vw,4rem) }
-  .lead { margin:.75rem 0 1rem }
-  section { padding:1.9rem 0 }
-  .pricing { grid-template-columns:1fr; gap:.9rem }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, h1, h2, h3, p, blockquote, ul, ol { margin: 0 }
+body { overflow-wrap: anywhere }
+.wrap { width: 89%; max-width: 1160px; margin-left: auto; margin-right: auto }
+a { color: var(--blue); text-underline-offset: 4px; font-weight: 600 }
+a, button, summary { -webkit-tap-highlight-color: #1855d321 }
+a:hover { color: #072a88 }
+button, summary, a { min-height: 44px; cursor: pointer }
+button, .primary, header a, .textlink, footer a {
+  display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
 }
-@media(max-width:570px) {
-  header { gap:.1rem; padding:.7rem 0 .2rem }
-  nav { width:100%; justify-content:space-between; gap:.25rem; font-size:.9rem }
-  .links { gap:.25rem .85rem; font-size:.93rem }
-  .metric { padding:.7rem .2rem }
-  .metric span,.inputs span { font-size:.86rem }
-  .metric strong { font-size:1.9rem }
-  .tag,.label,.bar .id { font-size:.75rem }
-  .panel { padding:.95rem }
-  .buttons button { padding:.65rem .55rem; font-size:.88rem }
-  .inputs { gap:.5rem }
-  .pricing { margin-top:1.15rem }
-  .primary { padding:.65rem .8rem }
+button { color: inherit; background: none; border: 0; font: 600 .94rem/1.32 Arial, sans-serif; padding: .625rem .9rem }
+.primary, button, .contact-link { border-radius: 9px }
+:focus { outline: 3px solid #bf4905; outline-offset: 4px }
+:focus:not(:focus-visible) { outline: none }
+.skip { position: absolute; left: 1rem; top: 1rem; z-index: 3; background: white; padding: .8rem }
+.skip:not(:focus) { width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%) }
+svg { width: 1.08em; height: 1.08em; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+a svg { margin-left: .65em }
+button svg { margin-right: .5em }
+header, nav, footer, .actions, .paper-top, .order-result, .switch { display: flex; align-items: center; flex-wrap: wrap }
+header, footer, .paper-top { justify-content: space-between }
+header { padding: 1.1rem 0; border-bottom: 1px solid var(--line) }
+header a { color: var(--ink); font-size: .94rem; padding: .45rem .3rem }
+header a:hover { color: var(--blue); text-decoration: underline }
+.brand { font-size: 1.08rem; letter-spacing: -.035em; font-weight: 700; padding: 0 }
+.brand span { display: inline-grid; place-items: center; background: var(--blue); color: white; width: 2.35rem; height: 2.35rem; border-radius: 11px; letter-spacing: -.06em; margin-right: .7rem }
+nav a + a { margin-left: 1.45rem }
+.contact-link { border: 1px solid #a1aec4; padding: .55rem 1rem }
+.contact-link:hover { border-color: var(--blue); text-decoration: none }
+h1,h2,h3 { line-height: 1.05; font-weight: 700; letter-spacing: -.049em }
+h1 { font-size: 4.5rem; font-size: clamp(3rem,5.35vw,4.85rem) }
+h2 { font-size: 3rem; font-size: clamp(2.4rem,4.2vw,3.65rem) }
+h3 { font-size: 1.4rem; letter-spacing: -.035em }
+em { color: var(--blue); font-family: Georgia,"Times New Roman",serif; font-weight: 400; letter-spacing: -.045em }
+p, li { color: var(--text) }
+p { max-width: 58ch }
+.kicker, .caption {
+  color: var(--blue); font: 700 .77rem/1.4 var(--mono); letter-spacing: .095em; text-transform: uppercase;
 }
-
+.kicker { display: flex; align-items: center; margin-bottom: 1rem }
+.kicker::before { content: ""; width: 1.9rem; height: 2px; margin-right: .72rem; background: currentColor }
+.lead { font-size: 1.19rem; font-size: clamp(1.08rem,1.47vw,1.25rem); line-height: 1.52; letter-spacing: -.01em; max-width: 43ch; margin: 1.25rem 0 }
+.fine { color: var(--quiet); font-size: .9rem; line-height: 1.45 }
+.split { display: grid; grid-template-columns: .95fr 1.05fr; gap: 6%; align-items: center; padding: 4rem 0 }
+.split > * { min-width: 0 }
+.hero { padding: 3.6rem 0 3.85rem }
+.quote { margin: 1.6rem 0 .15rem; font-size: 1.04rem; color: var(--ink) }
+.quote strong { font-size: 1.23em; letter-spacing: -.035em }
+.quote span { color: #7d8fae; margin: 0 .48em }
+.actions { margin-top: 1.6rem }
+.primary { background: var(--blue); color: white; padding: .82rem 1.32rem; line-height: 1.4; min-height: 50px }
+.primary:hover { background: #092f9e; color: white }
+.textlink { font-size: .97rem; text-decoration: underline; text-decoration-color: #b2c3ee }
+.textlink:hover { text-decoration-color: currentColor }
+.actions .textlink { margin-left: 1.45rem }
+.sheet {
+  border-radius: 22px; padding: 1.95rem; padding: clamp(1.4rem,2.6vw,2.15rem);
+  background-color: #e3edff;
+  background-image: linear-gradient(90deg, #5074c715 1px, transparent 1px),linear-gradient(#5074c715 1px, transparent 1px),linear-gradient(140deg,#ebf2ff,#d0e1ff);
+  background-size: 22px 22px, 22px 22px, 100% 100%;
+  border: 1px solid #cbdcf9; isolation: isolate; scroll-margin-top: 1rem;
+}
+.paper {
+  background: white; padding: 1.45rem 1.6rem .95rem; position: relative;
+  border: 1px solid #cfdaee; border-radius: 14px;
+  box-shadow: 0 14px 28px -16px #123e8855, 0 2px 4px #14366c0a;
+}
+.paper::before {
+  position: absolute; top: 0; left: 0; bottom: 0; right: 0;
+  content: ""; background: #f6f9ff; border-radius: inherit; border: 1px solid #bdcef2;
+  transform: translateX(-5px) skewY(-2.8deg); z-index: -1;
+}
+.paper-top { margin-bottom: 1rem }
+.paper-top h2 { font-size: 1.24rem; display: flex; align-items: center; letter-spacing: -.035em }
+.paper-top h2 svg { margin-right: .47em; color: var(--blue) }
+.caption { color: var(--quiet); font-weight: 500; letter-spacing: .06em; font-size: .74rem }
+.comparison { container-type: inline-size }
+table { font-size: .95rem; width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums }
+th,td { padding: .59rem 0; border-bottom: 1px solid #e1e7f0; text-align: right }
+th:first-child { width: 25%; text-align: left }
+th { font-weight: 500; color: var(--text) }
+thead th { font-size: .83rem; font-weight: 600; background: var(--wash) }
+thead th:first-child { padding-left: .55rem; border-radius: 6px 0 0 6px }
+thead th:last-child { border-radius: 0 6px 6px 0 }
+tr > :not(:first-child) { padding-right: .55rem }
+.before { color: var(--coral) }
+.after, td:last-child { color: var(--blue) }
+td { position: relative }
+td b { display: inline-block; min-width: 1.65em; font-size: 1.08rem }
+.bar { display: block; position: absolute; left: 10%; right: 2.75rem; top: 50%; margin-top: -6px; height: 12px; border-radius: 3px; background: #f0f3f9 }
+.bar i { display: block; height: 100%; border-radius: inherit; background: repeating-linear-gradient(120deg,#c94523 0,#c94523 4px,#f79072 4px,#f79072 6px) }
+td:last-child i { background: var(--blue) }
+tfoot th, tfoot td { color: var(--ink); border-bottom: 0; font-weight: 700 }
+tfoot td { font-size: 1.3rem; padding: .42rem 0 }
+.changed #net { color: var(--coral) }
+.finding { padding: .93rem 0 .35rem; border-top: 1px solid var(--line) }
+.finding strong { font-size: 1.045rem; line-height: 1.3; letter-spacing: -.018em }
+.finding p, .math-content p { margin-top: .22rem; font-size: .94rem; line-height: 1.45 }
+.paper-tools { margin-top: .55rem; display: flow-root }
+#extra, #copy { border: 1px solid #a4b8f3; color: #123bba; background: #eff4ff }
+#extra { float: left; margin-right: .4rem; max-width: 100% }
+#extra:hover, #copy:hover { background: #dfeaff; border-color: var(--blue) }
+summary { width: max-content; max-width: 100%; margin-left: auto; color: var(--blue); font-weight: 600; font-size: .92rem; display: flex; justify-content: flex-end; align-items: center; list-style: none }
+summary::-webkit-details-marker { display: none }
+summary::after { content: ""; width: .46rem; height: .46rem; border-right: 1.8px solid currentColor; border-bottom: 1.8px solid currentColor; transform: translateY(-2px) rotate(45deg); margin: 0 .25rem 0 .65rem }
+details[open] summary::after { transform: translateY(2px) rotate(225deg) }
+summary:hover { text-decoration: underline; text-underline-offset: 4px }
+.math-content { clear: both; padding: .45rem 0 .3rem }
+.math-content p { margin-top: .45rem }
+.prices { padding: 3.45rem 0 1.8rem; border-block: 1px solid var(--line); background: var(--wash) }
+.columns { display: grid; grid-template-columns: .94fr 1fr 1.08fr }
+.columns > div { padding-right: 2.2rem }
+.columns h2 { font-size: 2.65rem; font-size: clamp(2.15rem,3.5vw,3rem); margin-bottom: 1rem }
+.columns article { border-left: 1px solid #c7d4e7; padding: .28rem 1.8rem .28rem 2.4rem }
+.columns article:last-child { padding-right: 0 }
+.price, .job-total { font-size: 2.5rem; margin: .5rem 0 .9rem; color: var(--ink); font-weight: 700; line-height: 1.2; letter-spacing: -.05em }
+.price small { font-size: .93rem; font-weight: 400; letter-spacing: 0; color: var(--quiet); vertical-align: middle; display: inline-block }
+ul { list-style: none; padding: 0 }
+ul li { position: relative; padding-left: 1.55rem; margin: .52rem 0; line-height: 1.42 }
+ul li::before { content: ""; width: .63rem; height: .34rem; border: solid var(--blue); border-width: 0 0 2px 2px; transform: rotate(-45deg); position: absolute; top: .36rem; left: .05rem }
+.credit { font-size: .91rem; color: #143aab; font-weight: 600; margin-top: 1rem }
+.terms { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-top: 1.6rem; border-top: 1px solid #c7d4e7; padding-top: .8rem; font-size: .94rem }
+.terms p { max-width: none; margin-right: 1rem }
+#orders { grid-template-columns: 1.05fr .95fr }
+.order-copy { grid-column: 2; grid-row: 1 }
+.order-copy .lead { margin-bottom: .75rem }
+.order-copy .textlink { margin-top: .7rem }
+.order-example { grid-column: 1; grid-row: 1; background: white; padding: 1.65rem 1.9rem; border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 8px 32px -22px #122f7c4d }
+.choices { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,4.8rem),1fr)); background: var(--wash); padding: 4px; border-radius: 11px }
+.choices button { color: var(--text); padding: .62rem .32rem }
+.choices button:hover, .switch button:hover { background: #ddeaff; color: var(--ink) }
+.choices [aria-pressed=true],.choices [aria-pressed=true]:hover { background: var(--ink); color: white }
+.order-result { flex-wrap: nowrap; padding: 1.35rem 0; border-bottom: 1px solid var(--line) }
+.job-total { font-size: 1.7rem; margin: 0 0 .15rem; letter-spacing: -.04em }
+.ticket { color: var(--coral); margin-right: 1rem; flex-shrink: 0 }
+.ticket svg { display: block; width: 4.05rem; height: 4.4rem; fill: #fff5f0 }
+.ticket text { stroke: none; fill: currentColor; font: 700 12px var(--mono) }
+.order-result[data-mode=lookup] .ticket { color: #006548 }
+.order-result[data-mode=lookup] svg { fill: #e8f7f0 }
+.order-result[data-mode=offline] .ticket { color: #804b04 }
+.order-result[data-mode=offline] svg { fill: #fff4e1 }
+ol { padding-left: 1.2rem; margin: 1rem 0 }
+ol li { margin: .34rem 0; padding-left: .25rem }
+ol li::marker { color: var(--blue); font-weight: 700 }
+.work { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 2.2rem; border-top: 1px solid var(--line); padding: 2rem 0 }
+.work h2 { font-size: 1.25rem; letter-spacing: -.03em }
+.work p { max-width: 65ch }
+#contact { background: var(--ink); color: white }
+#contact p { color: #d9e3f6 }
+#contact em, #contact .kicker { color: #a1beff }
+#contact h2 { margin-bottom: 1rem }
+#contact .primary { margin-top: 1.3rem; background: #fff; color: var(--ink) }
+#contact .primary:hover { background: #d9e5ff }
+#contact .fine { margin-top: .65rem; color: #c0cfe9 }
+#contact :focus { outline-color: #ffd765 }
+.message-box { border: 1px solid #405175; background: #1b2d50; border-radius: 16px; padding: 1.6rem 1.8rem }
+.message-box h3 { font-size: 1.1rem; letter-spacing: -.015em; line-height: 1.3; margin-right: .6rem }
+.switch button { font-size: .88rem }
+.switch [aria-pressed=true] { background: #d9e5ff; color: var(--ink) }
+blockquote { border-left: 2px solid #94b3ff; padding-left: 1.1rem; font-size: 1.08rem; color: #f6f9ff }
+#copy { margin-top: 1.3rem }
+#copied:empty { display: none }
+footer { padding: 1.15rem 0; font-size: .92rem }
+footer a:hover { text-decoration: underline }
+@media (max-width: 1120px) {
+  .wrap { width: 92% }
+  .split { gap: 4% }
+  .columns article { padding-left: 1.55rem; padding-right: 1.2rem }
+  .columns > div { padding-right: 1.4rem }
+  .paper { padding: 1.2rem 1.25rem .9rem }
+  .order-example, .message-box { padding: 1.3rem }
+}
+@media (max-width: 960px) {
+  .hero { padding: 2.5rem 0 }
+  h1 { font-size: 3rem; font-size: clamp(2.65rem,5.6vw,3.45rem) }
+  .intro .fine { max-width: 40ch }
+  .sheet { padding: 1rem }
+  .paper { padding: 1.1rem 1rem .85rem }
+  .quote { font-size: .96rem }
+  .quote span { margin: 0 .18em }
+  .actions .textlink { margin-left: .85rem; font-size: .91rem }
+  .primary { padding: .75rem 1rem; font-size: .96rem }
+  .work { grid-template-columns: 1fr auto; gap: .5rem 1.5rem }
+  .work h2 { grid-column: 1 / -1 }
+  nav a + a { margin-left: 1rem }
+}
+@media (max-width: 800px) {
+  .wrap { width: 90%; max-width: 620px }
+  header { padding: .8rem 0 .35rem }
+  nav { width: 100%; justify-content: space-between; margin-top: .3rem }
+  nav a + a { margin: 0 }
+  nav a { padding: 0 }
+  .contact-link { min-width: 0; padding: 0; border: 0; color: var(--blue) }
+  .contact-link svg { margin-left: .3rem }
+  .split, #orders { grid-template-columns: minmax(0,1fr); gap: 1.8rem; padding: 2.6rem 0 }
+  .hero { padding-top: 2rem }
+  h1 { font-size: 3.4rem; font-size: clamp(2.4rem,9.8vw,4rem) }
+  .lead { max-width: 52ch; margin: 1rem 0 }
+  .quote, .actions { margin-top: 1.1rem }
+  .intro .fine { max-width: none }
+  .sheet { padding: 1.5rem }
+  .paper { padding: 1.3rem 1.4rem 1rem }
+  .prices { padding: 2.3rem 0 1.5rem }
+  .columns { grid-template-columns: 1fr 1fr }
+  .columns > div { grid-column: 1 / -1; margin-bottom: 1.5rem; padding-right: 0 }
+  .columns br { display: none }
+  .columns article:first-of-type { border: 0; padding-left: 0 }
+  .order-copy, .order-example { grid-area: auto }
+  .order-copy .textlink { margin-bottom: -.45rem }
+  .work { grid-template-columns: minmax(0,1fr); justify-items: start; padding: 1.75rem 0 }
+}
+@media (max-width: 560px) {
+  .wrap { width: 90% }
+  header { padding: .65rem 0 .12rem }
+  .brand { font-size: 1rem }
+  .brand span { width: 2rem; height: 2rem; border-radius: 9px; font-size: .94rem }
+  nav { margin-top: .05rem }
+  nav a { font-size: .87rem }
+  .kicker { margin-bottom: .65rem; font-size: .72rem }
+  .kicker::before { width: 1.4rem; margin-right: .55rem }
+  .split, #orders { gap: 1.4rem; padding: 2rem 0 }
+  .hero { padding-top: 1.4rem; gap: 1.1rem }
+  h1 { font-size: 2.5rem; font-size: clamp(2.05rem,10.8vw,3.8rem); line-height: 1.01 }
+  h2 { font-size: 2.2rem; font-size: clamp(2rem,9.5vw,2.75rem) }
+  .lead { font-size: 1.025rem; margin: .85rem 0; line-height: 1.47 }
+  .quote { font-size: .92rem; margin: .85rem 0 .16rem }
+  .fine, .terms, .credit { font-size: .875rem }
+  .quote strong { font-size: 1.17em }
+  .actions { margin-top: 1rem; justify-content: space-between }
+  .actions .textlink { margin: 0 }
+  .primary { font-size: .94rem; min-height: 46px }
+  .sheet { padding: 12px; border-radius: 15px }
+  .paper { padding: 1rem 14px .85rem; border-radius: 9px }
+  .paper::before { transform: translateX(-3px) skewY(-1.65deg) }
+  .paper-top { margin-bottom: .85rem }
+  .paper-top h2, .order-example h3 { font-size: 1.075rem }
+  .caption { font-size: .69rem; letter-spacing: .03em }
+  table { font-size: .88rem }
+  th, td { padding: .43rem 0 }
+  thead th { font-size: .8rem }
+  th:first-child { width: 26% }
+  td b { font-size: .95rem }
+  .bar { height: 10px; margin-top: -5px; right: 2.35rem; left: 12% }
+  tfoot td { font-size: 1.08rem }
+  .finding { padding: .72rem 0 .2rem }
+  .finding strong { font-size: 1rem }
+  .finding p, .math-content p, #extra, summary, .choices button { font-size: .9rem }
+  #extra { padding: .58rem .7rem }
+  .columns { display: block }
+  .columns h2 { margin-bottom: .8rem; font-size: 2.05rem }
+  .columns article, .columns article:first-of-type { border-left: none; border-top: 1px solid #c7d4e7; padding: 1.35rem 0 0 }
+  .columns article + article { margin-top: 1.25rem }
+  .price { margin: .36rem 0 .7rem; font-size: 2.1rem }
+  .order-example, .message-box { padding: 1.05rem; border-radius: 13px }
+  .order-result { padding: 1.08rem 0 }
+  .job-total { font-size: 1.45rem }
+  #order-status, ol { font-size: .94rem }
+  .message-box h3 { margin-bottom: .35rem }
+  blockquote { font-size: 1.01rem; padding-left: .85rem }
+  footer { font-size: .88rem; padding: .7rem 0 }
+}
+@media (max-width: 370px) {
+  .wrap { width: 92% }
+  .contact-link svg, .paper-top h2 svg, #extra svg { display: none }
+  nav a { font-size: .8rem }
+  .quote span { margin: 0 .05em }
+  .quote strong { font-size: 1.07em }
+  .actions .primary { padding: .65rem .75rem }
+  .actions .textlink { font-size: .88rem }
+  .paper { padding: .86rem 11px .65rem }
+  .paper-top h2 { font-size: 1.03rem }
+  .caption { font-size: .66rem }
+  .bar { left: 13%; right: 2.07rem }
+  #extra, summary { font-size: .85rem }
+  #extra { padding: .55rem .45rem }
+  summary::after { margin-left: .42rem }
+  .choices button { padding: .4rem .2rem; font-size: .83rem }
+  .order-example, .message-box { padding: .86rem }
+  .ticket { margin-right: .55rem }
+  footer { font-size: .8rem }
+}
+/* Preserve the numeric comparison when enlarged text leaves too little room for bars. */
+@container (max-width: 14rem) {
+  .bar { display: none }
+  table tr { display: grid; grid-template-columns: 1fr 1fr }
+  tr > :not(:first-child) { padding-right: 0; text-align: center }
+  tr th:first-child { grid-column: 1 / -1; width: 100%; text-align: center; padding-left: 0 }
+  th, td { padding: .2rem 0 }
+}
+@media (forced-colors: active) {
+  button, .primary, .paper { border: 1px solid ButtonText }
+  [aria-pressed=true] { outline: 2px solid Highlight; outline-offset: -3px; text-decoration: underline }
+  .bar { display: none }
+}
 @media print {
-  header,footer,button,.links { display:none!important }
-  body { width:100%; background:white }
-  .grid { display:block }
-  section { padding:1rem 0 }
-  .panel { break-inside:avoid }
-  h1 { font-size:2.5rem }
-  h2 { font-size:2rem }
+  header, footer, button, .actions, summary, .textlink, .choices, .switch, .message-box, .skip { display: none !important }
+  :root, #contact, .prices, .sheet { background: white; color: black }
+  #contact p, #contact .fine, #contact em { color: black }
+  .wrap { width: 100%; max-width: none }
+  .split, .work { display: block; padding: .5rem 0 }
+  h1, h2 { font-size: 2rem }
+  .sheet, article, #orders { break-inside: avoid }
+  .paper, .order-example { box-shadow: none }
+  .paper::before { display: none }
 }
 </style>
 </head>
 <body id="top">
-<a class="skip" href="#demo">Skip to sample report</a>
-<header>
-  <a class="brand" href="https://gthgomez.github.io/gthgomez/"><span aria-hidden="true">JG</span> Jonathan Gomez Aguilar</a>
-  <nav aria-label="Services"><a href="#demo">Report</a><a href="#orders">Orders</a><a href="#scope">Pricing</a><a href="#contact">Contact</a></nav>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap">
+  <a class="brand" href="https://gthgomez.github.io/gthgomez/"><span aria-hidden="true">JG</span>Jonathan Gomez Aguilar</a>
+  <nav aria-label="Services">
+    <a href="#demo">Report demo</a>
+    <a href="#orders">Order demo</a>
+    <a href="#scope">Pricing</a>
+    <a href="#contact" class="contact-link">Contact
+      <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 4l12 12M6 16h10V6"/></svg>
+    </a>
+  </nav>
 </header>
-<main>
-<section class="grid" aria-labelledby="title">
-  <div>
-    <p class="tag">Reporting &amp; order repair</p>
-    <h1 id="title">The balance is right. Why are returns <em>doubled?</em></h1>
-    <p class="lead">I trace a mismatch to the rows that caused it. You get the affected records, an explanation and a manual check your team can repeat.</p>
-    <div class="links"><a class="primary" href="#scope">See pricing from $150 ↓</a><a href="#contact">Ask about a fix</a></div>
-  </div>
-  <article class="panel" id="demo" aria-labelledby="report-title">
-    <div class="bar"><span class="label">Synthetic example</span><span class="id">Item A · Units</span></div>
-    <h3 id="report-title">One item, four records</h3>
-    <div role="status" aria-atomic="true">
-      <div class="metrics">
-        <div class="metric"><span>Picked</span><strong id="picked">8</strong></div>
-        <div class="metric"><span>Returned</span><strong id="returned">8</strong></div>
-        <div class="metric"><span>Net out</span><strong id="net">0</strong></div>
+<main id="main">
+  <section class="hero wrap split" aria-labelledby="title">
+    <div class="intro">
+      <p class="kicker">Spreadsheets &amp; SQL</p>
+      <h1 id="title">Fix reports that<br> <em>don’t add up.</em></h1>
+      <p class="lead">I find the rows behind inflated totals and duplicate orders, then give you a check you can repeat.</p>
+      <p class="quote"><strong>$150</strong> diagnosis <span aria-hidden="true">/</span> <strong>$395</strong> total with repair</p>
+      <p class="fine">USD estimates. The total includes diagnosis.</p>
+      <div class="actions">
+        <a class="primary" href="#contact" id="ask-report">Ask about a fix
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 10h16M11 3l7 7-7 7"/></svg>
+        </a>
+        <a class="textlink" href="#scope">What’s included?</a>
       </div>
-      <p id="status" class="status">The report counts each record twice.</p>
-      <p id="why" class="notes">It pairs every pick with every return. Both totals double, but the balance still reads zero.</p>
     </div>
-    <div class="inputs" aria-label="Original records">
-      <div><b>Pick records</b><span>P1 &nbsp; <i>2 units</i></span><span>P2 &nbsp; <i>2 units</i></span><span id="row3" hidden>P3 &nbsp; <i>1 unit</i></span></div>
-      <div><b>Return records</b><span>R1 &nbsp; <i>1 unit</i></span><span>R2 &nbsp; <i>3 units</i></span></div>
-    </div>
-    <div class="buttons" hidden data-js>
-      <button class="primary" id="repair" type="button">Count each record once</button>
-      <button id="extra" type="button">Add a pick</button>
-    </div>
-    <noscript><p>Add the two picks and the two returns separately. Both totals are four units. With one more unit picked, the correct balance is +1, while the faulty report gives −2.</p></noscript>
-    <details><summary>Check the calculation</summary>
-      <p class="notes" id="pairs">The report builds four pairs, P1/R1, P1/R2, P2/R1 and P2/R2. Add each side separately to get four picked and four returned.</p>
-      <p class="notes">Each movement has its own ID. Both picks of two units count, even though their quantities match.</p>
-    </details>
-  </article>
-</section>
-<section id="orders" class="grid" aria-labelledby="orders-title">
-  <div>
-    <p class="tag">Order automation</p>
-    <h2 id="orders-title">One checkout.<br>Two <em>print jobs?</em></h2>
-    <p class="lead">The printer accepted the order, but its reply got lost. Retrying immediately can create a second job. Try checking the order ID first.</p>
-    <p>When the printer can’t confirm the order, the safe next step in this example is a review. A real fix depends on what the vendor can verify.</p>
-  </div>
-  <article class="panel" aria-labelledby="order-title">
-    <div class="bar"><span class="label">Synthetic example</span><span class="id">Order 104</span></div>
-    <h3 id="order-title">No confirmation received</h3>
-    <div role="status" aria-atomic="true">
-      <div class="metrics">
-        <div class="metric"><span>Orders</span><strong>1</strong></div>
-        <div class="metric"><span>Print jobs</span><strong id="jobs">2</strong></div>
+
+    <article id="demo" class="sheet" aria-labelledby="report-title">
+      <div class="paper">
+        <div class="paper-top">
+          <h2 id="report-title">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H5a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V8zm0 0v6h6M8 12h8m-8 4h5"/></svg>
+            Returns report
+          </h2>
+          <span class="caption">Sample data</span>
+        </div>
+        <div class="comparison">
+          <table aria-label="Original report compared with corrected unit counts">
+            <thead><tr><th scope="col">Units</th><th class="before" scope="col">Original</th><th class="after" scope="col">Corrected</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Picked</th>
+                <td><span class="bar"><i style="width:66.6667%"></i></span><b id="picked">8</b></td>
+                <td><span class="bar"><i style="width:33.3333%"></i></span><b id="real-picked">4</b></td>
+              </tr>
+              <tr><th scope="row">Returned</th>
+                <td><span class="bar"><i style="width:66.6667%"></i></span><b id="returned">8</b></td>
+                <td><span class="bar"><i style="width:33.3333%"></i></span><b id="real-returned">4</b></td>
+              </tr>
+            </tbody>
+            <tfoot><tr><th scope="row">Net out</th><td id="net">0</td><td id="real-net">0</td></tr></tfoot>
+          </table>
+        </div>
+        <div class="finding" role="status" aria-atomic="true">
+          <strong id="status">Returns doubled. Net stayed at 0.</strong>
+          <p id="why">The report pairs every pick with every return. Both totals double.</p>
+        </div>
+        <div class="paper-tools">
+          <button type="button" id="extra" hidden data-js aria-describedby="why">
+            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 3v14M3 10h14"/></svg>
+            <span>Add one unit</span>
+          </button>
+          <details id="math">
+            <summary>Show math</summary>
+            <div class="math-content">
+              <p>For item A, picks P1 and P2 are 2 units each.<span id="row3" hidden> P3 adds 1 unit.</span> Returns R1 and R2 are 1 and 3 units. Net out is picked minus returned.</p>
+              <p id="pairs">The original report adds up four pairs, P1/R1, P1/R2, P2/R1 and P2/R2. Both picks and both returns count twice.</p>
+              <p id="solution">Sum the picks and returns separately. Each movement has its own ID, so both picks of 2 count. The correct totals are 4 picked and 4 returned.</p>
+            </div>
+          </details>
+        </div>
+        <noscript><p>With one more unit picked, the report shows 10 picked and 12 returned (−2). The true totals are 5 and 4 (+1).</p></noscript>
       </div>
-      <p class="status" id="order-status">Immediate retry created a duplicate.</p>
+    </article>
+  </section>
+
+  <section class="prices" id="scope" aria-labelledby="price-title">
+    <div class="wrap">
+      <div class="columns">
+        <div>
+          <p class="kicker">Pricing · USD</p>
+          <h2 id="price-title">One issue.<br> <em>Two options.</em></h2>
+          <p>I compare one report or order log with a redacted export. We’ll agree on scope and price first.</p>
+        </div>
+        <article>
+          <h3>Find the cause</h3>
+          <p class="price">$150 <small>estimate</small></p>
+          <ul>
+            <li>The rows behind the discrepancy</li>
+            <li>A plain-language explanation</li>
+            <li>A manual check your team can repeat</li>
+          </ul>
+        </article>
+        <article>
+          <h3>Repair and retest</h3>
+          <p class="price">$395 <small>estimated total</small></p>
+          <ul>
+            <li>Everything in the diagnosis</li>
+            <li>One agreed query or formula fix on a copy</li>
+            <li>A test that flags the same error next time</li>
+          </ul>
+          <p class="credit">Already paid $150? That leaves $245.</p>
+        </article>
+      </div>
+      <div class="terms">
+        <p>These estimates exclude new integrations, live deployment and ongoing support.</p>
+        <a class="textlink" href="#contact">Ask about scope →</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="orders" class="wrap split" aria-labelledby="orders-title">
+    <div class="order-copy">
+      <p class="kicker">Order automation</p>
+      <h2 id="orders-title">One checkout.<br> <em>Two print jobs?</em></h2>
+      <p class="lead">A printer saved an order, but its reply got lost. Sending the order again could print it twice.</p>
+      <p>Compare a retry with an order ID check. If the printer can’t confirm what happened, this workflow pauses for review.</p>
+      <a class="textlink" href="#contact" id="ask-order">Ask about a duplicate order →</a>
+    </div>
+    <div class="order-example" role="group" aria-label="Simulated print order">
+      <div class="paper-top">
+        <h3>Order #104</h3><span class="caption">Simulation</span>
+      </div>
+      <div class="choices" role="group" aria-label="What should the store do?" data-js hidden>
+        <button type="button" id="retry" aria-pressed="true">Retry now</button>
+        <button type="button" id="lookup" aria-pressed="false">Check ID</button>
+        <button type="button" id="offline" aria-pressed="false">Lookup fails</button>
+      </div>
+      <div class="order-result" role="status" aria-atomic="true">
+        <div class="ticket" aria-hidden="true">
+          <svg viewBox="0 0 68 75">
+            <g id="second-ticket" transform="rotate(12,28,41) translate(12,-6)">
+              <path d="M9 13h39v53l-5-3-5 3-5-3-5 3-5-3-5 3-5-3-4 3Z"/>
+              <path d="M16 24h25M16 30h14M16 42h22M16 51h18"/>
+            </g>
+            <path d="M7 14h39v53l-5-3-5 3-5-3-5 3-5-3-5 3-5-3-4 3Z"/>
+            <path d="M15 24h22M15 29h10M15 48h21M15 55h16"/>
+            <text x="14" y="43">104</text>
+          </svg>
+        </div>
+        <div>
+          <p class="job-total"><span id="jobs">2</span> <span id="job-label">print jobs</span></p>
+          <p id="order-status">The retry created a duplicate.</p>
+        </div>
+      </div>
       <ol id="order-log">
-        <li>Order 104 was saved. Its reply never arrived.</li>
+        <li>The printer saved order 104. Its reply never arrived.</li>
         <li>The store sent the same order again.</li>
         <li>The printer created a second job.</li>
       </ol>
+      <noscript><p>Checking ID 104 finds the first job, so the store skips the retry. A failed lookup puts the order on hold.</p></noscript>
+      <p class="fine">Counts show the simulated printer’s records. No orders are sent.</p>
     </div>
-    <div class="buttons" style="margin-top:1rem" data-js hidden>
-      <button type="button" class="primary" id="lookup">Check ID first</button>
-      <button type="button" id="offline">Try failed lookup</button>
+  </section>
+
+  <aside class="wrap work" aria-labelledby="work-title">
+    <h2 id="work-title">From my portfolio</h2>
+    <p>In Prismatix, a background task can add to the bill without adding a message. See the SQL and tests that keep those counts separate.</p>
+    <a class="textlink" href="https://github.com/gthgomez/gthgomez/blob/main/docs/case-studies/prismatix.md">Read the case study <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg></a>
+  </aside>
+
+  <section id="contact" aria-labelledby="contact-title">
+    <div class="wrap split">
+      <div>
+        <p class="kicker">Get in touch</p>
+        <h2 id="contact-title">Which numbers <em>disagree?</em></h2>
+        <p>Tell me what you expected, what you saw and the column names. Please leave out customer data, private files and credentials.</p>
+        <a class="primary" href="https://www.linkedin.com/in/jonathan-g-008555138">Connect on LinkedIn
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></svg>
+        </a>
+        <p class="fine">If we’ve already emailed, you can reply in that thread.</p>
+      </div>
+      <div class="message-box">
+        <div class="paper-top">
+          <h3>Example message</h3>
+          <div class="switch" role="group" aria-label="Choose a message" data-js hidden>
+            <button type="button" id="report-msg" aria-pressed="true">Report</button>
+            <button type="button" id="order-msg" aria-pressed="false">Order</button>
+          </div>
+        </div>
+        <blockquote id="message">Our report shows eight units returned, but our export shows four. The columns are order_id, return_id and units. Could you check whether a diagnosis fits?</blockquote>
+        <button type="button" id="copy" data-js hidden>
+          <svg aria-hidden="true" viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="11" rx="2"/><path d="M4 13H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v1"/></svg>
+          Copy message
+        </button>
+        <p class="fine" role="status" id="copied"></p>
+      </div>
     </div>
-    <noscript><p>An ID lookup finds the first job. The store skips the retry and keeps one print job.</p></noscript>
-    <p class="footnote">Each test starts from the same lost reply. Counts show the simulated printer’s records. No orders are sent.</p>
-  </article>
-</section>
-<section id="scope" aria-labelledby="price-title">
-  <p class="tag">Pricing · USD</p>
-  <h2 id="price-title">Start with one discrepancy.</h2>
-  <div class="pricing">
-    <article class="panel">
-      <h3>Find the cause</h3>
-      <strong class="price">$150 <small>estimate</small></strong>
-      <p>I compare one redacted export with one report or order log. You receive the affected rows, an explanation and a step-by-step manual check to reproduce the issue.</p>
-    </article>
-    <article class="panel">
-      <h3>Repair and retest</h3>
-      <strong class="price">$395 <small>estimated total</small></strong>
-      <p>Includes the diagnosis, one agreed query or formula fix on a copy, and a regression test that flags the same error in future data. If you already paid $150 for this diagnosis, the remaining estimate is $245.</p>
-    </article>
-  </div>
-  <p>We’ll confirm scope and price before starting. New integrations, live deployment and ongoing support are outside these estimates.</p>
-  <a href="https://github.com/gthgomez/gthgomez/blob/main/docs/case-studies/prismatix.md">See how I trace costs in Prismatix ↗︎</a>
-</section>
-<section id="contact" class="grid" aria-labelledby="contact-title">
-  <div>
-    <p class="tag">Get in touch</p>
-    <h2 id="contact-title">Which numbers disagree?</h2>
-    <p class="lead">Start with the symptom and column names only. Leave out customer records, private files and credentials.</p>
-    <p>Already in an email conversation with me? Reply there or connect on LinkedIn.</p>
-  </div>
-  <div class="panel">
-    <p class="label">Example message</p>
-    <blockquote id="message">Our returns count looks high, but the final balance matches. The columns are order_id, return_id and units. Could you check whether a diagnosis fits?</blockquote>
-    <div class="links">
-      <a class="primary" href="https://www.linkedin.com/in/jonathan-g-008555138">Connect on LinkedIn ↗︎</a>
-      <button id="copy" data-js hidden type="button">Copy example</button>
-    </div>
-    <p class="footnote" role="status" id="copied">Edit the example to match your report.</p>
-  </div>
-</section>
+  </section>
 </main>
-<footer><a href="https://gthgomez.github.io/gthgomez/">← Portfolio</a> <a href="#top">Back to top ↑</a></footer>
+<footer class="wrap">
+  <a href="https://gthgomez.github.io/gthgomez/">← Portfolio</a>
+  <a href="https://gthgomez.github.io/gthgomez/#about">How I work</a>
+  <a href="#top">Back to top ↑</a>
+</footer>
 <script>
 'use strict';
-const el = id => document.getElementById(id);
-const sum = rows => rows.reduce((total, row) => total + row.units, 0);
-const units = n => n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '0';
-let repaired = false;
-let extra = false;
+const byId = id => document.getElementById(id);
+const total = rows => rows.reduce((sum, row) => sum + row.units, 0);
+const signed = n => n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '0';
 
-function renderReport() {
-  const picks = [{id:'P1',units:2}, {id:'P2',units:2}];
-  if (extra) picks.push({id:'P3',units:1});
-  const returns = [{id:'R1',units:1}, {id:'R2',units:3}];
-  const pairs = picks.flatMap(pick => returns.map(back => ({pick,back})));
-  const shipped = repaired ? sum(picks) : sum(pairs.map(pair => pair.pick));
-  const returned = repaired ? sum(returns) : sum(pairs.map(pair => pair.back));
-  const net = shipped - returned;
-  const reference = sum(picks) - sum(returns);
-  el('report-title').textContent = extra ? 'One item, five records' : 'One item, four records';
-  el('row3').hidden = !extra;
-  el('picked').textContent = shipped;
-  el('returned').textContent = returned;
-  el('net').textContent = units(net);
-  el('status').classList.toggle('good', repaired);
-  el('status').textContent = repaired ? 'Each record counts once.' :
-    extra ? 'The report gets the direction wrong.' : 'The report counts each record twice.';
-  el('why').textContent = repaired
-    ? (extra ? 'Five units out and four back leave one unit out. The old report showed −2.' :
-      'Four units out and four back. The balance stays at zero. Add a pick to test the fix.')
-    : (extra ? 'Pairing three picks with two returns gives −2. The actual balance is +1.' :
-      'It pairs every pick with every return. Both totals double, but the balance still reads zero.');
-  el('repair').textContent = repaired ? 'Show faulty report' : 'Count each record once';
-  el('extra').textContent = extra ? 'Undo extra pick' : 'Add a pick';
-  el('pairs').textContent = 'The original report creates ' + pairs.length + ' pairs (' +
-    pairs.map(({pick,back}) => pick.id + '/' + back.id).join(', ') +
-    '). Count picks and returns separately for ' + sum(picks) + ' picked, ' +
-    sum(returns) + ' returned and a balance of ' + units(reference) + '.';
+function compare(picks, returns) {
+  // The original query joins every pick to every return for the same item.
+  const pairs = picks.flatMap(pick => returns.map(back => ({ pick, back })));
+  return {
+    pairs: pairs.map(({pick, back}) => pick.id + '/' + back.id),
+    original: [total(pairs.map(pair => pair.pick)), total(pairs.map(pair => pair.back))],
+    corrected: [total(picks), total(returns)]
+  };
 }
-el('repair').onclick = () => { repaired = !repaired; renderReport(); };
-el('extra').onclick = () => { extra = !extra; renderReport(); };
 
-let mode = 'retry';
-function renderOrder(next) {
-  mode = next;
-  const jobs = [{orderId:104}];
-  const log = ['Order 104 was saved. Its reply never arrived.'];
+function showReport(extra) {
+  const picks = [{id: 'P1', units: 2}, {id: 'P2', units: 2}];
+  if (extra) picks.push({id: 'P3', units: 1});
+  const returns = [{id: 'R1', units: 1}, {id: 'R2', units: 3}];
+  const {pairs, original, corrected} = compare(picks, returns);
+  // Keep the same unit scale across columns and both demo states.
+  const scale = 12;
+  for (const [prefix, [out, back]] of [['', original], ['real-', corrected]]) {
+    for (const [name, count] of [['picked', out], ['returned', back]]) {
+      const field = byId(prefix + name);
+      field.textContent = count;
+      field.previousElementSibling.firstElementChild.style.width = (count / scale * 100) + '%';
+    }
+    byId(prefix + 'net').textContent = signed(out - back);
+  }
+  byId('demo').classList.toggle('changed', extra);
+  byId('row3').hidden = !extra;
+  byId('status').textContent = extra ? 'Report −2. Actual balance +1.' : 'Returns doubled. Net stayed at 0.';
+  byId('why').textContent = extra
+    ? 'Five went out and four came back. The report counted each return three times.'
+    : 'Every pick was paired with every return. Add one unit to see why it matters.';
+  byId('pairs').textContent = 'The original report adds up ' + pairs.length + ' pairs (' + pairs.join(', ') +
+    '). Each pick counts twice and each return counts ' + (extra ? 'three times.' : 'twice.');
+  byId('solution').textContent = 'Sum picks and returns separately. Each movement has its own ID, so both picks of 2 count. The correct totals are ' +
+    corrected[0] + ' picked and ' + corrected[1] + ' returned.';
+  byId('extra').querySelector('span').textContent = extra ? 'Reset example' : 'Add one unit';
+  byId('extra').querySelector('path').setAttribute('d', extra ? 'M3 4v5h5 M3 9a7 7 0 1 1 1 5' : 'M10 3v14M3 10h14');
+}
+byId('extra').onclick = () => showReport(byId('row3').hidden);
+
+const modes = ['retry', 'lookup', 'offline'];
+function showOrder(mode) {
+  const jobs = [104];
+  const steps = byId('order-log').children;
   let result;
   if (mode === 'retry') {
-    jobs.push({orderId:104});
-    log.push('The store sent the same order again.', 'The printer created a second job.');
-    result = 'Immediate retry created a duplicate.';
-  } else if (mode === 'offline') {
-    log.push('The printer did not answer the lookup.', 'The store held the order for review and skipped the retry.');
-    result = 'Order status unknown. Review required.';
-  } else if (jobs.some(job => job.orderId === 104)) {
-    log.push('The store found order 104 at the printer.', 'It used the existing job and skipped the retry.');
-    result = 'ID check found the original job.';
+    jobs.push(104);
+    result = 'The retry created a duplicate.';
+    steps[1].textContent = 'The store sent the same order again.';
+    steps[2].textContent = 'The printer created a second job.';
+  } else if (mode === 'lookup' && jobs.includes(104)) {
+    result = 'The ID check found the original job.';
+    steps[1].textContent = 'The store checked the printer for ID 104.';
+    steps[2].textContent = 'It found the first job and skipped the retry.';
+  } else {
+    result = 'Status unknown. Hold for review.';
+    steps[1].textContent = 'The printer did not answer the lookup.';
+    steps[2].textContent = 'The store held the order and skipped the retry.';
   }
-  el('jobs').textContent = jobs.length;
-  el('order-status').textContent = result;
-  el('order-status').classList.toggle('good', mode === 'check');
-  const steps = el('order-log').children;
-  log.forEach((text,index) => { steps[index].textContent = text; });
-  el('lookup').textContent = mode === 'check' ? 'Retry immediately' : 'Check ID first';
-  el('offline').textContent = mode === 'offline' ? 'Retry immediately' : 'Try failed lookup';
+  for (const key of modes) byId(key).setAttribute('aria-pressed', String(key === mode));
+  byId('jobs').textContent = jobs.length;
+  byId('job-label').textContent = jobs.length === 1 ? 'print job' : 'print jobs';
+  byId('order-status').textContent = result;
+  byId('jobs').closest('.order-result').dataset.mode = mode;
+  byId('second-ticket').style.display = jobs.length === 1 ? 'none' : '';
 }
-el('lookup').onclick = () => renderOrder(mode === 'check' ? 'retry' : 'check');
-el('offline').onclick = () => renderOrder(mode === 'offline' ? 'retry' : 'offline');
-el('copy').onclick = async () => {
+for (const key of modes) byId(key).onclick = () => showOrder(key);
+
+const message = byId('message');
+const reportText = message.textContent;
+const orderText = 'One checkout produced two print jobs after a timeout. Our log has order_id, job_id and status. Could you check whether a diagnosis fits?';
+function chooseMessage(order) {
+  byId('report-msg').setAttribute('aria-pressed', String(!order));
+  byId('order-msg').setAttribute('aria-pressed', String(order));
+  message.textContent = order ? orderText : reportText;
+  byId('copied').textContent = '';
+}
+byId('report-msg').onclick = () => chooseMessage(false);
+byId('order-msg').onclick = () => chooseMessage(true);
+byId('ask-report').onclick = () => chooseMessage(false);
+byId('ask-order').onclick = () => chooseMessage(true);
+byId('copy').onclick = async () => {
+  const text = message.textContent;
   try {
-    await navigator.clipboard.writeText(el('message').textContent);
-    el('copied').textContent = 'Copied. Edit the example before sending it.';
+    await navigator.clipboard.writeText(text);
+    if (text === message.textContent) byId('copied').textContent = 'Copied. Edit the example before sending it.';
   } catch {
+    if (text !== message.textContent) return;
     const range = document.createRange();
-    range.selectNodeContents(el('message'));
+    range.selectNodeContents(message);
     const selection = window.getSelection();
     selection.removeAllRanges();
     selection.addRange(range);
-    el('copied').textContent = 'The example is selected. Use Copy on your device.';
+    byId('copied').textContent = 'The example is selected. Use Copy on your device.';
   }
 };
-renderReport();
-renderOrder('retry');
+showReport(false);
+showOrder('retry');
 document.querySelectorAll('[data-js]').forEach(element => { element.hidden = false; });
 </script>
 </body>
