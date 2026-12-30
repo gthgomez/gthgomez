@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>LineByLine · Find the difference</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f8f8f4;color:#142b2b;font:16px/1.52 system-ui,sans-serif;--forest:#0b5749;--edge:#d9dfda;--quiet:#4e6464;--accent:#deebba}
+main,header,footer{width:min(1080px,92%);margin:auto}header,footer,.bar,.actions,.top{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+header{padding:24px 0 19px;border-bottom:1px solid var(--edge)}header b{font-size:21px;letter-spacing:-1px}header b i{display:inline-block;width:17px;height:15px;background:linear-gradient(0deg,#0b5749 24%,transparent 24% 38%,#0b5749 38% 63%,transparent 63% 77%,#0b5749 77%);margin-right:9px;transform:skewY(-24deg)}
+header small,.k{font-size:12px;font-weight:700;color:var(--quiet);letter-spacing:1.2px;text-transform:uppercase}a{color:var(--forest);text-underline-offset:.2em}
+h1,h2,h3,p{margin:0}h1,h2{text-wrap:balance;font:normal clamp(36px,5.8vw,67px)/1.04 Georgia,serif;letter-spacing:-.04em}h2{font-size:clamp(27px,3.2vw,38px)}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:5%;align-items:center;margin:38px 0 30px}.hero p{color:var(--quiet);font-size:17px;max-width:35em}
+button,.button{background:white;font:600 14px/1.2 system-ui;border:1px solid #abbab4;border-radius:8px;padding:12px 15px;color:var(--forest);cursor:pointer;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+button:disabled{opacity:.5;cursor:default}button:not(:disabled):hover,.button:hover{box-shadow:0 0 0 2px #9dbfad}button[aria-pressed=true],.primary{background:var(--forest);border-color:var(--forest);color:white}
+button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #ac6b00;outline-offset:4px}.actions{justify-content:flex-start;gap:7px}
+.tile{background:white;border:1px solid var(--edge);border-radius:15px;overflow:hidden;margin:16px 0}
+.score{display:grid;grid-template-columns:repeat(3,1fr);background:#103933;padding:24px 0;color:white}.score div{padding:0 clamp(12px,3vw,30px);min-width:0;overflow-wrap:anywhere}.score div+div{border-left:1px solid #537269}
+.score span{display:block;color:#c6ded8;font-size:14px}.score strong{display:block;font-size:clamp(22px,3vw,32px);font-weight:520;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.score div:last-child strong{color:var(--accent)}.stamp{background:#e9efda;color:#264d28;font-weight:600;padding:15px 24px}.warn{background:#fff0da;color:#7e3e17}
+.bar{padding:18px 24px}.bar h3{font-size:17px}.right{display:flex;gap:7px;flex-wrap:wrap}.right button{font-size:13px;padding:9px 13px}
+.cols,.record{display:grid;align-items:center;grid-template-columns:1.3fr 1fr 1fr 1fr 1.3fr;gap:10px;padding:10px 24px}.cols{font-size:13px;color:var(--quiet);font-weight:600;background:#f3f6f4}
+.record{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-height:61px;border-top:1px solid #edf0eb;width:100%;border-radius:0;border-width:1px 0 0;color:#192e2d;text-align:left;font-weight:500;font-size:16px}.record[aria-expanded=true]{background:#f4f6f3}
+.record:hover{box-shadow:inset 0 0 0 2px #aac7be!important}.record b{font-weight:600}
+.record em{font:600 13px/1.5 system-ui;background:#e2f2eb;color:#1a5c4d;border-radius:4px;padding:3px 7px;justify-self:start}
+.record em.flag{background:#fff0dd;color:#8a4407}.record i{font-style:normal;font-size:13px;color:#526866;float:left;margin-right:9px}
+.trace{padding:14px 24px 19px;border-left:4px solid #628479;background:#f5f7f5;overflow-wrap:anywhere;font-size:15px}.trace p+p{margin-top:6px}.trace pre{max-height:220px;overflow:auto;white-space:pre-wrap;font-size:13px}
+small,.note{color:var(--quiet);font-size:14px}.note{padding:12px 24px 18px}.size{font-size:14px;color:var(--quiet)}.footbuttons{display:flex;flex-wrap:wrap;gap:8px}
+details{padding:19px 23px}summary{cursor:pointer;color:var(--forest);font-weight:650}details p{font-size:15px;color:var(--quiet);margin:12px 0}.twos{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 0}.twos>*{min-width:0}
+label{font-weight:600;display:block}input,textarea{font:14px/1.5 ui-monospace,monospace;max-width:100%}input{font:14px system-ui;margin:7px 0}textarea{display:block;width:100%;min-height:160px;padding:12px;border:1px solid #9ab3aa;border-radius:8px;background:#fcfcfa;color:#16342d}
+.end{border-top:1px solid var(--edge);margin-top:34px;padding:34px 0;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.end p{margin:12px 0}.end textarea{background:white;font:15px/1.55 system-ui;min-height:116px}footer{font-size:13px;padding:20px 0 34px;border-top:1px solid var(--edge);color:var(--quiet)}
+[hidden]{display:none!important}#oops{color:#873a21;font-weight:600}div:empty{display:none}.record span small{display:none}.bar:empty{display:none}
+@media(max-width:720px){.hero,.twos,.end{grid-template-columns:1fr;gap:14px}.hero{margin:24px 0 20px}.hero p{font-size:15px}header{padding:14px 0}header small{font-size:10px}.bar,.stamp,.note,details,.trace{padding:14px}.actions button,.right button,.footbuttons button{font-size:13px;padding:10px}.cols{display:none}.record{grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto;gap:10px 6px;font-size:15px;padding:14px}.record b{grid-column:1/3}.record em{grid-column:3;grid-row:1}.record span small{display:block;font-weight:400;font-size:12px;margin-bottom:3px}.score{padding:18px 0}.score span{font-size:12px}.score strong{font-size:clamp(16px,4.6vw,25px)}.score div{padding:0 9px}header b{font-size:18px}.bar h3{font-size:16px}.size{font-size:13px}.end{margin-top:24px;padding:24px 0}}
+@media print{header,.hero,.top,details,.end,footer,.footbuttons,.right,.record i,#more{display:none}.score,.score span,.score div:last-child strong{background:white;color:black}.record{break-inside:avoid}}
+</style></head><body>
+<header><b><i aria-hidden="true"></i>LineByLine</b><small>Order reconciliation</small></header>
+<main><div class="hero"><h1 id="headline">Same total.<br>Different orders.</h1><p id="caption">One order is $10 over and another is $10 short. They cancel in the total. Follow the payments and the credit, then move the $10 to see what changes.</p></div>
+<noscript><style>.top,#report,#files,#input,#copy{display:none}</style><div class="tile" style="padding:20px"><h2>Three orders, $255 in both files</h2><p>Order 1001 balances at $120. Order 1002 received $85 against $75 expected. Order 1003 received $50 against $60. Moving the misassigned $10 from 1002 to 1003 corrects both differences. This example is synthetic.</p><p>Enable JavaScript to try the interactive comparison. The contact link below works without it.</p></div></noscript>
+<div class="top"><div class="actions" aria-label="Try an example" role="group"><button id="original">Original</button><button id="repair">Move $10</button><button id="dupe">Repeat a payment</button></div><button id="mine">Compare two CSVs</button></div>
+<section class="tile" id="report" aria-label="Reconciliation report">
+<div id="score" class="score"></div>
+<div id="finding" class="stamp" aria-live="polite"></div>
+<div class="bar"><div><h3 id="label"></h3><span id="summary" class="size"></span></div><div class="right"><button id="filter" aria-pressed="false">Exceptions only</button></div></div>
+<div class="cols"><span>Order</span><span>Expected</span><span>Cash</span><span>Difference</span><span>Review</span></div>
+<div id="records"></div><div class="bar" id="pager"><button id="more">Show next 50</button></div>
+<p id="guide" class="note">Select an order for the source records. Difference is cash minus expected.</p>
+</section>
+<div id="files" class="footbuttons"><button id="csv">Exceptions CSV</button><button id="audit">Full audit JSON</button><button id="clear">Clear data</button></div>
+<p id="oops" role="alert"></p>
+<details class="tile" id="input"><summary>Compare redacted CSVs on this device</summary>
+<p>Use only the columns shown, in any order. Keep each order on one row. Give each payment and credit a distinct transaction ID. Enter signed USD using a period and up to two decimal places. Use negative values for credits. Split payments are added together.</p>
+<div class="twos"><div><label for="a">Orders · expected amounts</label><input id="fa" type="file" aria-label="Select orders CSV" accept=".csv,text/csv"><textarea id="a" autocomplete="off" spellcheck="false" placeholder="order_id,expected"></textarea></div>
+<div><label for="b">Cash · payments and credits</label><input id="fb" type="file" aria-label="Select cash CSV" accept=".csv,text/csv"><textarea id="b" autocomplete="off" spellcheck="false" placeholder="tx_id,order_id,amount"></textarea></div></div>
+<div class="actions"><button class="primary" id="go">Compare records</button><button id="reset">Load sample</button></div>
+<p>Only use redacted UTF-8 files. Each file can contain up to 20,000 records and 2 MB. The check runs in this tab. It has no account, analytics or upload step. Clear data removes these inputs and results. Saved downloads remain on your device.</p>
+<p>Leading zeros and case matter. A missing side, repeated order, duplicate transaction, invalid ID or invalid amount holds the entire affected group. Held records are excluded from both totals. CSV record numbers start with header 1. Import IDs as text in spreadsheets. JSON preserves the exact characters. A matching amount alone cannot verify that a transaction really took place.</p>
+</details>
+<section class="end" id="contact"><div><h2>Which order is off?</h2><p>I can trace one discrepancy on a redacted copy and return the affected rows, an explanation and a repeatable check.</p><p><strong>$150</strong> estimated diagnosis · <strong>$395</strong> estimated total with one agreed formula or query fix and a regression test.</p><small>USD. We agree on scope first. No access to your live system is needed.</small></div>
+<div><label for="draft">Start a message to Jonathan</label><textarea id="draft" readonly>I’m comparing an order report with a cash export. I expected ___ and saw ___. The column names are ___. Can you scope one discrepancy?</textarea><div class="actions" style="margin:12px 0"><button id="copy">Copy message</button><a rel="noopener noreferrer" class="primary button" href="https://www.linkedin.com/in/jonathan-g-008555138" target="_blank">Open LinkedIn ↗</a></div><small id="copied">This example stays separate from your data. Leave out private rows, names and credentials.</small></div></section>
+</main><footer><span>Jonathan Gomez Aguilar · Chicago</span><a href="https://gthgomez.github.io/gthgomez/services.html" target="_blank" rel="noopener noreferrer">See other work ↗</a></footer>
+<script>
+// CSV parser for UTF-8 comma-delimited files. Source line numbers count logical records.
+function parse(text){
+  if(typeof text!=='string'||text.length>2000000)throw Error('Use a CSV up to 2 million characters.')
+  const rows=[];let field='',row=[],quoted=false,after=false
+  text=text.replace(/^\ufeff/,'')
+  function cell(){
+    if(row.length>=1000)throw Error('Too many columns.')
+    row.push(field);field='';after=false
+  }
+  for(let i=0;i<text.length;i++){
+    let ch=text[i]
+    if(ch==='\0')throw Error('Unexpected NUL character. Check the encoding.')
+    if(quoted){
+      if(ch!=='"')field+=ch
+      else if(text[i+1]==='"'){field+='"';i++}
+      else {quoted=false;after=true}
+    }else if(ch===',')cell()
+    else if(ch==='\n'||ch==='\r'){
+      cell()
+      rows.push(row)
+      row=[]
+      if(ch==='\r'&&text[i+1]==='\n')i++
+    }else if(after || ch==='"'&&field.length)throw Error('Unexpected character after or before a quote at record '+(rows.length+1)+'.')
+    else if(ch==='"')quoted=true
+    else field+=ch
+    if(rows.length>20001)throw Error('Limit each file to 20,000 rows.')
+  }
+  if(quoted)throw Error('Close the quoted field.')
+  if(field||row.length||after){cell();rows.push(row)}
+  if(!rows.length)throw Error('Paste a header and records into both boxes.')
+  let head=rows.shift().map(k=>k.trim())
+  if(head.some(k=>!k)||new Set(head.map(x=>x.toLowerCase())).size!==head.length||head.length<2)
+    throw Error('Use distinct headers for each column.')
+  if(!rows.length||rows.length>20000)throw Error('Use 1 to 20,000 data records per file.')
+  rows.forEach((r,i)=>{if(r.length!==head.length)throw Error('Check column count at record '+(i+2)+'.')})
+  return {head,rows}
+}
+
+// All money is USD. Keep integer cents in memory and decimal strings in downloadable JSON.
+function cents(v){
+  if(!/^-?[0-9]{1,26}(?:\.[0-9]{1,2})?$/.test(v))return null
+  const [whole,frac='']=v.replace(/^-/,'').split('.')
+  return (v.startsWith('-')?-1n:1n)*(BigInt(whole)*100n+BigInt((frac+'00').slice(0,2)))
+}
+function dollars(n){
+  if(n===null)return '—'
+  const s=BigInt(n),abs=s<0n?-s:s
+  return (s<0n?'−':'')+'$'+String(abs/100n).replace(/\B(?=(\d{3})+(?!\d))/g,',')+'.'+String(abs%100n).padStart(2,'0')
+}
+function isID(v){return typeof v==='string' && v!==''&& v.trim()===v&&v.length<=180&&!/[\p{Cc}\p{Cf}]/u.test(v)}
+function compare(a,b){
+  const groups=new Map(),seen=new Map()
+  function add(source,text,names){
+    const t=parse(text)
+    const keys=t.head.map(x=>x.toLowerCase())
+    if(keys.length!==names.length || names.some(k=>!keys.includes(k)))throw Error('Use just these headers in '+source+' · '+names.join(', '))
+    t.rows.forEach((r,i)=>{
+      const [id,amt,tx]=names.map(k=>r[keys.indexOf(k)])
+      const issue=[]
+      if(!isID(id))issue.push('Invalid order ID')
+      const ref=isID(id)?id:Symbol()
+      if(!groups.has(ref))groups.set(ref,{id,order:[],cash:[]})
+      const row={record:i+2,tx,raw:amt,amount:cents(amt),issue}
+      if(row.amount===null)issue.push('Invalid USD value')
+      if(source==='cash'){
+        if(!isID(tx))issue.push('Invalid transaction ID')
+        else{
+          if(!seen.has(tx))seen.set(tx,[])
+          seen.get(tx).push(row)
+        }
+      }
+      groups.get(ref)[source].push(row)
+    })
+  }
+  add('order',a,['order_id','expected'])
+  add('cash',b,['order_id','amount','tx_id'])
+  for(const rows of seen.values())if(rows.length>1)for(const r of rows)r.issue.push('Duplicate transaction')
+  const result={rows:[],total:[0n,0n],held:0,match:0,changed:0,absolute:0n,positive:0n,negative:0n}
+  for(const g of groups.values()){
+    const notes=new Set([...g.order,...g.cash].flatMap(r=>r.issue))
+    if(g.order.length>1)notes.add('Duplicate order')
+    if(!g.order.length)notes.add('Cash only')
+    if(!g.cash.length)notes.add('Order only')
+    if(notes.size){
+      result.held++
+      result.rows.push({...g,notes:[...notes],delta:null,expected:null,paid:null,status:'Hold'})
+      continue
+    }
+    const paid=g.cash.reduce((s,r)=>s+r.amount,0n), expected=g.order[0].amount,delta=paid-expected
+    result.total[0]+=expected;result.total[1]+=paid
+    if(delta===0n)result.match++
+    else {result.changed++; if(delta>0n)result.positive+=delta;else result.negative+=delta}
+    result.rows.push({...g,notes:[],delta,expected,paid,status:delta===0n?'Match':delta>0n?'Above':'Below'})
+  }
+  result.absolute=result.positive-result.negative
+  result.net=result.changed+result.match?result.total[1]-result.total[0]:null
+  result.rows.sort((p,q)=>Number(p.status==='Match')-Number(q.status==='Match'))
+  return result
+}
+function auditJSON(r){
+  return JSON.stringify({unit:'USD cents, except raw input strings',record:'CSV record number including header',rule:'Cash minus expected. Entire held groups are excluded from both totals.',...r},(_,v)=>typeof v==='bigint'?v.toString():v,2)
+}
+function exceptionsCSV(result){
+  const quote=s=>'"'+String(s).replaceAll('"','""')+'"'
+  const lines=['order_id,status,expected_cents,cash_cents,delta_cents,order_records,cash_records,review']
+  for(const x of result.rows){
+    if(x.status==='Match')continue
+    if(!isID(x.id)||/^[\s\p{Cf}]*[+\-=@＋－＝＠]/u.test(x.id))throw Error('Export JSON instead. A label may change when opened in a spreadsheet.')
+    const nums=rs=>rs.map(r=>r.record).join(' ')
+    const list=[x.id,x.status,x.expected??'',x.paid??'',x.delta??'',nums(x.order),nums(x.cash),x.notes.join(' / ')]
+    if(list.some(s=>String(s).length>32000))throw Error('Export JSON instead. A cell exceeds the size limit.')
+    lines.push(list.map(quote).join(','))
+  }
+  return lines.join('\r\n')+'\r\n'
+}
+
+const el=id=>document.getElementById(id)
+const job='order_id,expected\n1001,120.00\n1002,75.00\n1003,60.00'
+const money='tx_id,order_id,amount\nP1,1001,80.00\nP2,1001,40.00\nP3,1002,90.00\nP4,1002,-5.00\nP5,1003,50.00'
+let data=null, mode='original',only=false,count=50,queue=0
+const examples={original:'Original sample',repair:'Corrected sample',dupe:'Repeated transaction sample',custom:'Your comparison'}
+const signed=n=>n!==null&&n>0n?'+'+dollars(n):dollars(n)
+const text=(id,s)=>{el(id).textContent=s}
+const tag=(name,s)=>{const t=document.createElement(name);t.textContent=s;return t}
+function report(){
+  text('headline',mode==='custom'?'Check your orders.':mode==='dupe'?'Count each payment once.':mode==='repair'?'Three orders balance.':'Same total. Different orders.')
+  text('caption',mode==='custom'?'Compare signed payments and credits with the amount due on each order. Select a row to inspect its source records.':mode==='dupe'?'The same payment ID appears twice. LineByLine holds the entire order until you can tell which transaction belongs there.':mode==='repair'?'Move the misassigned $10 between orders. Every amount now matches and the cash total is still $255.':'One order is $10 over and another is $10 short. They cancel in the total. Follow the payments and the credit, then move the $10 to see what changes.')
+  el('report').hidden=!data
+  for(const id of ['audit','csv'])el(id).disabled=!data
+  for(const id of ['original','repair','dupe'])el(id).setAttribute('aria-pressed',mode===id)
+  el('filter').setAttribute('aria-pressed',only)
+  for(const id of ['score','records','summary','finding','label'])el(id).replaceChildren()
+  if(!data)return
+  const r=data, paired=r.match+r.changed
+  text('label',examples[mode])
+  text('summary',r.match+' matched · '+r.changed+' different · '+r.held+' held')
+  for(const [name,value] of [['Expected',paired?dollars(r.total[0]):'—'],['Cash',paired?dollars(r.total[1]):'—'],['Net difference',signed(r.net)]]){
+    const panel=tag('div','');panel.append(tag('span',name),tag('strong',value));el('score').append(panel)
+  }
+  let s=!paired?'No complete pairs to compare.':!r.changed?'Every comparable order balances.':
+    (r.net===0n?'The totals match. ':'')+r.changed+' '+(r.changed===1?'order differs. ':'orders differ. ')+dollars(r.positive)+' above expected and '+dollars(-r.negative)+' below.'
+  if(r.held)s+=' Totals exclude '+r.held+' held '+(r.held===1?'group.':'groups.')
+  if(mode==='repair')s+=' In this example $10 moved from P3 to P5. The total stayed the same.'
+  el('finding').classList.toggle('warn',r.held>0)
+  text('finding',s)
+  const shown=only?r.rows.filter(x=>x.status!=='Match'):r.rows
+  el('pager').hidden=shown.length<=count
+  if(!shown.length)el('records').append(tag('p','No exceptions.'))
+  for(const [idx,x] of shown.slice(0,count).entries()){
+    const btn=tag('button','');btn.className='record'
+    const pill=tag('em',x.status)
+    if(x.status!=='Match')pill.className='flag'
+    const label=tag('b',x.id||'(blank ID)')
+    const toggle=tag('i','+');label.append(toggle)
+    btn.append(label)
+    for(const [k,v] of [['Expected',dollars(x.expected)],['Cash',dollars(x.paid)],['Difference',signed(x.delta)]]){const cell=tag('span',v);cell.prepend(tag('small',k));btn.append(cell)}
+    btn.append(pill)
+    const trace=tag('div','');trace.className='trace';trace.id='row-'+idx
+    trace.hidden=true
+    btn.setAttribute('aria-controls',trace.id)
+    btn.setAttribute('aria-expanded','false')
+    btn.onclick=()=>{
+      if(!trace.childElementCount){
+        let why=x.notes.length?x.notes.join(' · ')+'. Check these records before using the totals.':
+          x.delta===0n?'Payments and credits add up to the expected amount.':
+          'Cash is '+dollars(x.delta<0n?-x.delta:x.delta)+(x.delta>0n?' over':' under')+'. Check assignment and timing against the original records.'
+        trace.append(tag('p',why),tag('pre',[...x.order.map(r=>'Orders #'+r.record+'   '+r.raw),...x.cash.map(r=>'Cash #'+r.record+'   '+r.tx+'   '+r.raw)].join('\n')))
+      }
+      trace.hidden=!trace.hidden;btn.setAttribute('aria-expanded',String(!trace.hidden));toggle.textContent=trace.hidden?'+':'−'
+    }
+    el('records').append(btn,trace)
+  }
+}
+function calculate(example){
+  if(queue)return
+  mode=example;only=false;count=50;data=null;text('oops','')
+  try{
+    if(['a','b'].some(id=>new TextEncoder().encode(el(id).value).length>2000000))throw Error('Each input must fit in 2 MB.')
+    data=compare(el('a').value,el('b').value)
+  }catch(e){text('oops',e.message);el('input').open=true}
+  report()
+}
+function reset(which){
+  if(queue)return
+  el('fa').value='';el('fb').value=''
+  el('a').value=job;el('b').value=which==='repair'?money.replace('90.00','80.00').replace('50.00','60.00'):money+(which==='dupe'?'\nP3,1002,90.00':'')
+  calculate(which)
+}
+for(const id of ['original','repair','dupe'])el(id).onclick=()=>reset(id)
+el('mine').onclick=()=>{el('input').open=true;el('input').scrollIntoView();el('a').focus({preventScroll:true})}
+el('go').onclick=()=>{calculate('custom');if(data)el('report').scrollIntoView()}
+el('reset').onclick=()=>reset('original')
+el('filter').onclick=()=>{only=!only;count=50;report()}
+el('more').onclick=()=>{count+=50;report()}
+function drop(){mode='custom';data=null;report();text('oops','')}
+el('clear').onclick=()=>{
+  if(queue)return
+  for(const id of ['fa','fb','a','b'])el(id).value=''
+  drop();el('input').open=true;text('oops','Data cleared.')
+}
+for(const id of ['a','b']){
+  el(id).oninput=()=>{drop();el('f'+id).value=''}
+  el('f'+id).onchange=async()=>{
+    const f=el('f'+id).files[0];if(!f)return
+    drop();el(id).value=''
+    const controls=['a','b','fa','fb','go','reset','clear','original','repair','dupe']
+    ++queue;controls.forEach(c=>el(c).disabled=true)
+    try{
+      if(f.size>2000000)throw Error('Select a CSV of 2 MB or less.')
+      el(id).value=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer())
+      text('oops','File loaded. Check both inputs before comparing.')
+    }catch(err){text('oops',err.message)}
+    finally{--queue;controls.forEach(c=>el(c).disabled=false)}
+  }
+}
+function download(which){
+  if(!data)return
+  try{
+    const body=which==='csv'?exceptionsCSV(data):auditJSON(data)
+    const url=URL.createObjectURL(new Blob([body],{type:which==='csv'?'text/csv;charset=utf-8':'application/json'}))
+    const a=tag('a','');a.href=url;a.download='LineByLine-'+(which==='csv'?'exceptions.csv':'audit.json');document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),6000)
+    text('oops','')
+  }catch(e){text('oops',e.message)}
+}
+el('csv').onclick=()=>download('csv');el('audit').onclick=()=>download('json')
+el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('draft').value);text('copied','Example copied. It contains no input data.')}catch(e){el('draft').select();text('copied','Copy the selected example with your device controls.')}}
+reset('original')
+
+</script></body></html>
